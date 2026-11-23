@@ -1,0 +1,21 @@
+# Qt build output
+build/
+build-*/
+debug/
+release/
+*.o
+*.obj
+*.exe
+*.dll
+Makefile*
+.qmake.stash
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+# Local settings and credentials
+.qtcreator/
+*.user
+*.user.*
+.env
+config.local.ini
+*.log

@@ -1,0 +1,102 @@
+#include "dataservice.h"
+#include <QSqlQuery>
+#include <QSqlRecord>
+#include <QSqlError>
+#include <QDate>
+#include <QHash>
+
+bool DataService::authorize(QString &error) {
+    if(!m_database.open(&error))return false;
+    if(m_session.isGuest())return true;
+    QSqlQuery q(m_database.connection());
+    q.prepare("SELECT u.role,u.status,r.id,r.status,r.valid_until FROM users u LEFT JOIN readers r ON r.user_id=u.id WHERE u.id=?");
+    q.addBindValue(m_session.userId);
+    if(!q.exec() || !q.next() || q.value(1).toString()!="active" || q.value(0).toString()!=m_session.role) {
+        error=QString::fromUtf8("登录状态失效或账号已停用，请退出后重新登录。");return false;
+    }
+    const auto readerStatus=q.value(3).toString();
+    if(!m_session.isAdmin() && (m_session.role!="reader" || q.value(2).toLongLong()!=m_session.readerId || (readerStatus!="active" && readerStatus!="suspended") || q.value(4).toDate()<QDate::currentDate())) {
+        error=QString::fromUtf8("读者权限已失效，请联系管理员。");return false;
+    }
+    return true;
+}
+TableData DataService::query(const QString &sql,const QList<QVariant> &values) {
+    TableData data;
+    QSqlQuery q(m_database.connection());
+    if(!q.prepare(sql)){data.error=QString::fromUtf8("准备数据查询失败。");return data;}
+    for(const auto &v:values)q.addBindValue(v);
+    if(!q.exec()){data.error=QString::fromUtf8("读取数据失败，请检查数据库连接后重试。");return data;}
+    const auto record=q.record();
+    // Some ANSI ODBC drivers misdecode column-alias metadata. Keep display
+    // labels in Qt; database values continue to be read as Unicode normally.
+    static const QHash<QString,QStringList> labels={
+        {"loanhistory",{"借阅编号","读者编号","读者姓名","图书编号","书名","册条码","借出时间","应还时间","归还时间","借阅状态","已续借次数","超期天数","应计演示罚金（元）"}},
+        {"overdue",{"借阅编号","读者编号","读者姓名","图书编号","书名","册条码","借出时间","应还时间","归还时间","借阅状态","已续借次数","超期天数","应计演示罚金（元）"}},
+        {"reservationhistory",{"预约编号","读者编号","读者姓名","图书编号","书名","状态","预约时间","取书截止","结束时间","当前排队位置"}},
+        {"stats_overview",{"统计指标","数量","统计口径"}},
+        {"stats_popular",{"排名","图书编号","书名","分类","借阅次数","其中已归还","其中尚未归还"}},
+        {"stats_monthly",{"月份","当月借出次数","当月归还次数"}},
+        {"stats_category",{"分类","在馆图书种类","登记实体册","可借实体册","当前借出册"}},
+        {"overview_guest",{"图书种类","可借册数","当前身份","访问范围"}},
+        {"overview_admin",{QString::fromUtf8("图书种类"),QString::fromUtf8("登记读者"),QString::fromUtf8("当前借阅"),QString::fromUtf8("超期未还")}},
+        {"overview_reader",{QString::fromUtf8("我的借阅"),QString::fromUtf8("借阅上限"),QString::fromUtf8("超期未还"),QString::fromUtf8("我的预约")}},
+        {"categories",{"分类编号","分类名称","关联图书数（含已注销）"}},
+        {"catalog",{QString::fromUtf8("图书编号"),QString::fromUtf8("书名"),QString::fromUtf8("作者"),QString::fromUtf8("分类"),QString::fromUtf8("出版社"),QString::fromUtf8("登记册数"),QString::fromUtf8("可借册数"),QString::fromUtf8("借出册数"),QString::fromUtf8("状态"),"价格（元）","出版日期","页数","备注"}},
+        {"readers",{QString::fromUtf8("读者编号"),QString::fromUtf8("姓名"),QString::fromUtf8("类别"),QString::fromUtf8("登录账号"),QString::fromUtf8("学院／单位"),QString::fromUtf8("当前借阅"),QString::fromUtf8("超期册数"),QString::fromUtf8("有效期"),QString::fromUtf8("读者状态"),QString::fromUtf8("账号状态")}},
+        {"loans",{QString::fromUtf8("借阅编号"),QString::fromUtf8("读者"),QString::fromUtf8("书名"),QString::fromUtf8("册条码"),QString::fromUtf8("借出时间"),QString::fromUtf8("应还时间"),QString::fromUtf8("超期天数")}},
+        {"reservations",{QString::fromUtf8("预约编号"),QString::fromUtf8("读者"),QString::fromUtf8("书名"),QString::fromUtf8("状态"),QString::fromUtf8("预约时间"),QString::fromUtf8("排队位置"),QString::fromUtf8("读者编号"),QString::fromUtf8("取书截止"),QString::fromUtf8("图书编号")}},
+        {"accounts",{QString::fromUtf8("账号"),QString::fromUtf8("角色"),QString::fromUtf8("账号状态")}},
+        {"myloans",{QString::fromUtf8("借阅编号"),QString::fromUtf8("书名"),QString::fromUtf8("册条码"),QString::fromUtf8("借出时间"),QString::fromUtf8("应还时间"),QString::fromUtf8("归还时间"),QString::fromUtf8("状态"),QString::fromUtf8("已续借次数"),"应计演示罚金（元）"}},
+        {"myreservations",{QString::fromUtf8("预约编号"),QString::fromUtf8("书名"),QString::fromUtf8("状态"),QString::fromUtf8("预约时间"),QString::fromUtf8("取书截止"),QString::fromUtf8("排队位置"),QString::fromUtf8("图书编号")}},
+        {"profile",{QString::fromUtf8("读者编号"),QString::fromUtf8("姓名"),QString::fromUtf8("读者类型"),QString::fromUtf8("学院／单位"),QString::fromUtf8("邮箱"),QString::fromUtf8("有效期"),QString::fromUtf8("账号"),QString::fromUtf8("读者状态"),"性别","联系电话","家庭住址","办证日期","备注"}},
+        {"rules",{QString::fromUtf8("读者类型"),QString::fromUtf8("借阅上限"),QString::fromUtf8("借期（天）"),QString::fromUtf8("续借次数"),QString::fromUtf8("续借延长（天）"),QString::fromUtf8("预约上限")}}
+    };
+    data.headers=labels.value(m_resource);
+    if(data.headers.size()!=record.count()){data.error=QString::fromUtf8("查询结果列数与页面定义不匹配。");return data;}
+    while(q.next()) {
+        QVector<QVariant> row;
+        for(int i=0;i<record.count();++i)row<<q.value(i);
+        data.rows<<row;
+    }
+    data.success=true;
+    return data;
+}
+TableData DataService::overview() {
+    m_resource=m_session.isGuest()?"overview_guest":m_session.isAdmin()?"overview_admin":"overview_reader";
+    QString error;
+    if(!authorize(error))return {false,error,{},{}};
+    if(m_session.isGuest())return query("SELECT (SELECT COUNT(*) FROM books WHERE status='active'),(SELECT COALESCE(SUM(available_copies),0) FROM v_book_catalog),'游客','只读'");
+    if(m_session.isAdmin())return query(QString::fromUtf8("SELECT (SELECT COUNT(*) FROM books WHERE status='active') AS `图书种类`,(SELECT COUNT(*) FROM readers) AS `登记读者`,(SELECT COUNT(*) FROM loans WHERE returned_at IS NULL) AS `当前借阅`,(SELECT COUNT(*) FROM loans WHERE returned_at IS NULL AND due_at<NOW()) AS `超期未还`"));
+    return query(QString::fromUtf8("SELECT active_loans AS `我的借阅`,max_loans AS `借阅上限`,overdue_loans AS `超期未还`,(SELECT COUNT(*) FROM reservations WHERE reader_id=? AND status IN('waiting','notified')) AS `我的预约` FROM v_reader_summary WHERE reader_id=?"),{m_session.readerId,m_session.readerId});
+}
+TableData DataService::load(const QString &resource,const QString &search,bool includeWithdrawn,bool includeClosed) {
+    m_resource=resource;
+    QString error;
+    if(!authorize(error))return {false,error,{},{}};
+    if(resource=="catalog") {
+        if(includeWithdrawn&&!m_session.isAdmin())return {false,QString::fromUtf8("没有权限查看已注销图书。"),{},{}};
+        QString sql="SELECT v.catalog_no,v.title,v.author,v.category,v.publisher,v.total_copies,v.available_copies,v.borrowed_copies,CASE v.status WHEN 'active' THEN '在馆' ELSE '已注销' END,b.price,b.publication_date,b.page_count,b.remarks FROM v_book_catalog v JOIN books b ON b.id=v.book_id WHERE ";
+        sql+=includeWithdrawn?"1=1":"v.status='active'";QList<QVariant> values;
+        if(!search.trimmed().isEmpty()){sql+=" AND (v.title LIKE ? OR v.author LIKE ? OR v.catalog_no LIKE ? OR v.category LIKE ? OR v.publisher LIKE ? OR b.keywords LIKE ?)";const auto keyword="%"+search.trimmed()+"%";values={keyword,keyword,keyword,keyword,keyword,keyword};}
+        return query(sql+" ORDER BY v.book_id",values);
+    }
+    if(resource=="rules")return query(QString::fromUtf8("SELECT name AS `读者类型`,max_loans AS `借阅上限`,loan_days AS `借期（天）`,max_renewals AS `续借次数`,renewal_days AS `续借延长（天）`,max_reservations AS `预约上限` FROM reader_types ORDER BY id"));
+    if(m_session.isGuest())return {false,QString::fromUtf8("游客只能查询公开馆藏和规则，请登录后使用读者服务。"),{},{}};
+    if(m_session.isAdmin()) {
+        if(resource=="categories")return query("SELECT bc.id,bc.name,(SELECT COUNT(*) FROM books b WHERE b.category_id=bc.id) FROM book_categories bc ORDER BY bc.id");
+        if(resource=="readers"){
+            QString sql="SELECT r.reader_no,r.name,v.reader_type,u.username,r.department,v.active_loans,v.overdue_loans,r.valid_until,CASE r.status WHEN 'active' THEN '正常' WHEN 'suspended' THEN '暂停借阅' ELSE '已注销' END,CASE u.status WHEN 'active' THEN '启用' ELSE '停用' END FROM readers r JOIN users u ON u.id=r.user_id JOIN v_reader_summary v ON v.reader_id=r.id WHERE ";
+            sql+=includeClosed?"1=1":"r.status<>'closed'";QList<QVariant> values;
+            if(!search.trimmed().isEmpty()){sql+=" AND (r.reader_no LIKE ? OR r.name LIKE ? OR CONVERT(u.username USING utf8mb4) LIKE ? OR r.department LIKE ? OR v.reader_type LIKE ?)";const auto keyword="%"+search.trimmed()+"%";values={keyword,keyword,keyword,keyword,keyword};}
+            return query(sql+" ORDER BY r.id",values);
+        }
+        if(resource=="loans")return query(QString::fromUtf8("SELECT loan_id AS `借阅编号`,reader_name AS `读者`,title AS `书名`,barcode AS `册条码`,borrowed_at AS `借出时间`,due_at AS `应还时间`,CASE WHEN due_at<NOW() THEN GREATEST(CEIL(TIMESTAMPDIFF(SECOND,due_at,NOW())/86400),1) ELSE 0 END AS `超期天数` FROM v_current_loans ORDER BY loan_id"));
+        if(resource=="reservations")return query(QString::fromUtf8("SELECT v.reservation_id AS `预约编号`,v.reader_name AS `读者`,v.title AS `书名`,CASE v.status WHEN 'waiting' THEN '排队中' ELSE '待取书' END AS `状态`,v.reserved_at AS `预约时间`,v.queue_position AS `排队位置`,v.reader_no,v.pickup_deadline,b.catalog_no FROM v_reservation_queue v JOIN reservations rs ON rs.id=v.reservation_id JOIN books b ON b.id=rs.book_id ORDER BY v.title,v.queue_position"));
+        if(resource=="accounts")return query(QString::fromUtf8("SELECT username AS `账号`,CASE role WHEN 'admin' THEN '管理员' ELSE '读者' END AS `角色`,CASE status WHEN 'active' THEN '启用' ELSE '停用' END AS `账号状态` FROM users ORDER BY id"));
+    }else {
+        if(resource=="myloans")return query(QString::fromUtf8("SELECT l.id AS `借阅编号`,b.title AS `书名`,c.barcode AS `册条码`,l.borrowed_at AS `借出时间`,l.due_at AS `应还时间`,l.returned_at AS `归还时间`,CASE WHEN l.returned_at IS NOT NULL THEN '已归还' WHEN l.due_at<NOW() THEN '已超期' ELSE '借阅中' END AS `状态`,l.renewal_count,ROUND(CASE WHEN COALESCE(l.returned_at,NOW())>l.due_at THEN GREATEST(CEIL(TIMESTAMPDIFF(SECOND,l.due_at,COALESCE(l.returned_at,NOW()))/86400),1)*l.fine_rate ELSE 0 END,2) FROM loans l JOIN readers r ON r.id=l.reader_id JOIN book_copies c ON c.id=l.copy_id JOIN books b ON b.id=c.book_id WHERE r.user_id=? ORDER BY l.id DESC"),{m_session.userId});
+        if(resource=="myreservations")return query(QString::fromUtf8("SELECT rs.id AS `预约编号`,b.title AS `书名`,CASE rs.status WHEN 'waiting' THEN '排队中' WHEN 'notified' THEN '待取书' WHEN 'fulfilled' THEN '已完成' WHEN 'cancelled' THEN '已取消' ELSE '已过期' END AS `状态`,rs.reserved_at AS `预约时间`,rs.pickup_deadline AS `取书截止`,v.queue_position AS `排队位置`,b.catalog_no FROM reservations rs JOIN readers r ON r.id=rs.reader_id JOIN books b ON b.id=rs.book_id LEFT JOIN v_reservation_queue v ON v.reservation_id=rs.id WHERE r.user_id=? ORDER BY rs.id DESC"),{m_session.userId});
+        if(resource=="profile")return query(QString::fromUtf8("SELECT r.reader_no AS `读者编号`,r.name AS `姓名`,rt.name AS `读者类型`,r.department AS `学院／单位`,r.email AS `邮箱`,r.valid_until AS `有效期`,u.username AS `账号`,CASE r.status WHEN 'active' THEN '正常' WHEN 'suspended' THEN '暂停借阅' ELSE '已注销' END,r.gender,r.phone,r.address,COALESCE(r.card_date,DATE(r.created_at)),r.remarks FROM readers r JOIN users u ON u.id=r.user_id JOIN reader_types rt ON rt.id=r.reader_type_id WHERE r.user_id=?"),{m_session.userId});
+    }
+    return {false,QString::fromUtf8("没有权限访问该页面。"),{}, {}};
+}
