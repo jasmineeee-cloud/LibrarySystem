@@ -1,0 +1,29 @@
+name: 问题反馈
+description: 报告可以复现的问题
+title: "[问题] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 项目版本与运行环境
+      placeholder: "例如 1.12.0 / Windows 11 / Qt 6.12.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请说明身份、入口和具体操作，使用虚构数据。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 脱敏截图或错误提示
+      description: 不要提交密码、真实个人信息和数据库备份。

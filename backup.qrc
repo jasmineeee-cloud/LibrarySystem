@@ -1,0 +1,1 @@
+<RCC><qresource prefix="/backup"><file alias="schema.sql">database/00_schema_v2.sql</file></qresource></RCC>

@@ -9,18 +9,18 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 PasswordDialog::PasswordDialog(const Session &session,QWidget *parent):QDialog(parent),m_watcher(new QFutureWatcher<PasswordResult>(this)){
-    setObjectName("PasswordDialog");setWindowTitle(QString::fromUtf8("ä¿®æ”¹å¯†ç "));resize(550,390);
+    setObjectName("PasswordDialog");setWindowTitle(QString::fromUtf8("ÐÞ¸ÄÃÜÂë"));resize(550,390);
     auto *layout=new QVBoxLayout(this);layout->setContentsMargins(24,20,24,20);layout->setSpacing(12);
-    auto *note=new QLabel(QString::fromUtf8("ä¿®æ”¹å½“å‰åº”ç”¨è´¦å· %1 çš„å¯†ç ã€‚æ–°å¯†ç éœ€ä¸º 8ï½ž128 ä½ï¼ŒåŒ…å«è‹±æ–‡å­—æ¯å’Œæ•°å­—ã€‚æˆåŠŸåŽä¼šè¿”å›žç™»å½•é¡µï¼Œè¯·ä½¿ç”¨æ–°å¯†ç ç™»å½•ã€‚").arg(session.username));note->setWordWrap(true);layout->addWidget(note);
+    auto *note=new QLabel(QString::fromUtf8("ÐÞ¸Äµ±Ç°Ó¦ÓÃÕËºÅ %1 µÄÃÜÂë¡£ÐÂÃÜÂëÐèÎª 8¡«128 Î»£¬°üº¬Ó¢ÎÄ×ÖÄ¸ºÍÊý×Ö¡£³É¹¦ºó»á·µ»ØµÇÂ¼Ò³£¬ÇëÊ¹ÓÃÐÂÃÜÂëµÇÂ¼¡£").arg(session.username));note->setWordWrap(true);layout->addWidget(note);
     auto *form=new QFormLayout;auto edit=[&](const char *name,int length){auto *field=new QLineEdit;field->setObjectName(name);field->setEchoMode(QLineEdit::Password);field->setMaxLength(length);return field;};
-    m_old=edit("oldPasswordEdit",256);m_new=edit("newPasswordEdit",128);m_confirm=edit("confirmNewPasswordEdit",128);form->addRow(QString::fromUtf8("åŽŸå¯†ç "),m_old);form->addRow(QString::fromUtf8("æ–°å¯†ç "),m_new);form->addRow(QString::fromUtf8("ç¡®è®¤æ–°å¯†ç "),m_confirm);layout->addLayout(form);
+    m_old=edit("oldPasswordEdit",256);m_new=edit("newPasswordEdit",128);m_confirm=edit("confirmNewPasswordEdit",128);form->addRow(QString::fromUtf8("Ô­ÃÜÂë"),m_old);form->addRow(QString::fromUtf8("ÐÂÃÜÂë"),m_new);form->addRow(QString::fromUtf8("È·ÈÏÐÂÃÜÂë"),m_confirm);layout->addLayout(form);
     m_message=new QLabel;m_message->setObjectName("passwordMessageLabel");m_message->setWordWrap(true);layout->addWidget(m_message);
-    auto *buttons=new QHBoxLayout;buttons->addStretch();m_save=new QPushButton(QString::fromUtf8("ä¿å­˜å¹¶é‡æ–°ç™»å½•"));m_save->setObjectName("savePasswordButton");m_cancel=new QPushButton(QString::fromUtf8("å–æ¶ˆ"));m_cancel->setObjectName("cancelPasswordButton");buttons->addWidget(m_cancel);buttons->addWidget(m_save);layout->addLayout(buttons);
+    auto *buttons=new QHBoxLayout;buttons->addStretch();m_save=new QPushButton(QString::fromUtf8("±£´æ²¢ÖØÐÂµÇÂ¼"));m_save->setObjectName("savePasswordButton");m_cancel=new QPushButton(QString::fromUtf8("È¡Ïû"));m_cancel->setObjectName("cancelPasswordButton");buttons->addWidget(m_cancel);buttons->addWidget(m_save);layout->addLayout(buttons);
     connect(m_cancel,&QPushButton::clicked,this,&PasswordDialog::reject);
     auto save=[this,session](){
         if(m_busy)return;
-        if(m_new->text()!=m_confirm->text()){m_message->setText(QString::fromUtf8("ä¸¤æ¬¡è¾“å…¥çš„æ–°å¯†ç ä¸ä¸€è‡´ã€‚"));return;}
-        const auto old=m_old->text(),next=m_new->text(),confirmation=m_confirm->text();m_busy=true;for(auto *field:{m_old,m_new,m_confirm})field->setEnabled(false);m_save->setEnabled(false);m_cancel->setEnabled(false);m_message->setText(QString::fromUtf8("æ­£åœ¨éªŒè¯å¹¶ä¿å­˜ï¼Œè¯·ç¨å€™â€¦"));
+        if(m_new->text()!=m_confirm->text()){m_message->setText(QString::fromUtf8("Á½´ÎÊäÈëµÄÐÂÃÜÂë²»Ò»ÖÂ¡£"));return;}
+        const auto old=m_old->text(),next=m_new->text(),confirmation=m_confirm->text();m_busy=true;for(auto *field:{m_old,m_new,m_confirm})field->setEnabled(false);m_save->setEnabled(false);m_cancel->setEnabled(false);m_message->setText(QString::fromUtf8("ÕýÔÚÑéÖ¤²¢±£´æ£¬ÇëÉÔºò¡­"));
         m_watcher->setFuture(QtConcurrent::run([=](){return AuthService::changePassword(session,old,next,confirmation);}));
     };
     connect(m_save,&QPushButton::clicked,this,save);connect(m_confirm,&QLineEdit::returnPressed,this,save);
@@ -30,8 +30,8 @@ void PasswordDialog::reject(){if(!m_busy){m_old->clear();m_new->clear();m_confir
 void PasswordDialog::closeEvent(QCloseEvent *event){if(m_busy)event->ignore();else QDialog::closeEvent(event);}
 
 CategoryDialog::CategoryDialog(const Session &session,qint64 id,const QString &name,QWidget *parent):QDialog(parent){
-    setObjectName("CategoryDialog");setWindowTitle(id?QString::fromUtf8("ä¿®æ”¹å›¾ä¹¦åˆ†ç±»"):QString::fromUtf8("æ–°å¢žå›¾ä¹¦åˆ†ç±»"));resize(490,240);auto *layout=new QVBoxLayout(this);layout->setContentsMargins(24,20,24,20);
-    auto *note=new QLabel(id?QString::fromUtf8("æ”¹ååŽï¼Œç›¸å…³å›¾ä¹¦ä¼šæ˜¾ç¤ºæ–°çš„åˆ†ç±»åç§°ï¼Œåˆ†ç±»ç¼–å·ä¸Žå…³è”ä¿æŒä¸å˜ã€‚"):QString::fromUtf8("æ–°å¢žåˆ†ç±»åŽï¼Œå³å¯åœ¨æ–°å¢žæˆ–ä¿®æ”¹å›¾ä¹¦æ—¶é€‰æ‹©ã€‚"));note->setWordWrap(true);layout->addWidget(note);auto *form=new QFormLayout;auto *field=new QLineEdit(name);field->setObjectName("categoryNameEdit");field->setMaxLength(50);form->addRow(QString::fromUtf8("åˆ†ç±»åç§°"),field);layout->addLayout(form);
-    auto *message=new QLabel;message->setObjectName("categoryMessageLabel");message->setWordWrap(true);layout->addWidget(message);auto *buttons=new QHBoxLayout;buttons->addStretch();auto *save=new QPushButton(QString::fromUtf8("ä¿å­˜åˆ†ç±»"));save->setObjectName("saveCategoryButton");auto *cancel=new QPushButton(QString::fromUtf8("å–æ¶ˆ"));buttons->addWidget(cancel);buttons->addWidget(save);layout->addLayout(buttons);connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
+    setObjectName("CategoryDialog");setWindowTitle(id?QString::fromUtf8("ÐÞ¸ÄÍ¼Êé·ÖÀà"):QString::fromUtf8("ÐÂÔöÍ¼Êé·ÖÀà"));resize(490,240);auto *layout=new QVBoxLayout(this);layout->setContentsMargins(24,20,24,20);
+    auto *note=new QLabel(id?QString::fromUtf8("¸ÄÃûºó£¬Ïà¹ØÍ¼Êé»áÏÔÊ¾ÐÂµÄ·ÖÀàÃû³Æ£¬·ÖÀà±àºÅÓë¹ØÁª±£³Ö²»±ä¡£"):QString::fromUtf8("ÐÂÔö·ÖÀàºó£¬¼´¿ÉÔÚÐÂÔö»òÐÞ¸ÄÍ¼ÊéÊ±Ñ¡Ôñ¡£"));note->setWordWrap(true);layout->addWidget(note);auto *form=new QFormLayout;auto *field=new QLineEdit(name);field->setObjectName("categoryNameEdit");field->setMaxLength(50);form->addRow(QString::fromUtf8("·ÖÀàÃû³Æ"),field);layout->addLayout(form);
+    auto *message=new QLabel;message->setObjectName("categoryMessageLabel");message->setWordWrap(true);layout->addWidget(message);auto *buttons=new QHBoxLayout;buttons->addStretch();auto *save=new QPushButton(QString::fromUtf8("±£´æ·ÖÀà"));save->setObjectName("saveCategoryButton");auto *cancel=new QPushButton(QString::fromUtf8("È¡Ïû"));buttons->addWidget(cancel);buttons->addWidget(save);layout->addLayout(buttons);connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
     connect(save,&QPushButton::clicked,this,[=](){CategoryService service(session);const auto result=service.save(id,field->text());if(result.success){savedId=result.id;savedMessage=result.message;accept();}else message->setText(result.message);});
 }

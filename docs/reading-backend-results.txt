@@ -1,0 +1,129 @@
+PASS isolated database opens
+PASS set isolated administrator password
+PASS install audit as real administrator
+PASS reader cannot install audit
+PASS forged role rejected
+PASS reader cannot inspect audit
+PASS inverted dates rejected
+PASS invalid action rejected
+PASS begin audit transaction
+PASS append inside transaction
+PASS rollback removes audit
+PASS book mutation committed
+PASS successful mutation has receipt
+PASS inject audit write failure
+PASS audit failure blocks mutation
+PASS audit failure rolls back business row
+PASS remove failure injection
+PASS withdraw requires fresh confirmation
+PASS reader closure requires confirmation
+PASS wrong password denied
+PASS forged administrator denied grant
+PASS correct password issues confirmation
+PASS confirmation bound to action
+PASS mismatched attempt consumes token
+PASS confirmation bound to object
+PASS correct confirmation accepted
+PASS confirmation cannot replay
+PASS new confirmation invalidates previous grant
+PASS latest confirmation valid
+PASS disable fixture administrator
+PASS disabled account invalidates confirmation
+PASS password change invalidates confirmation
+PASS confirmed withdrawal commits
+PASS protected service rejects reused confirmation
+PASS exact action and actor filter
+PASS audit exposes metadata only
+PASS invalid actor filter rejected
+PASS restore requires confirmation before creating database
+PASS create additional administrator with audit
+PASS administrator reset and disable require confirmation
+PASS confirmed administrator reset and disable
+PASS disabled account cannot authenticate
+PASS overdue locking also requires confirmation
+PASS headless backup creation
+PASS confirmed restore into new isolated database
+PASS restored business rows match source
+PASS restore start receipt stays in source database
+PASS restore completion receipt in source database
+PASS restore never rewinds or copies audit history
+PASS existing restore target remains protected
+PASS failed restore has correct outcome
+PASS simulate pre-audit database
+PASS missing audit table blocks write
+PASS missing audit table leaves no business row
+PASS restore isolated audit table
+PASS event loop responsive during background query
+PASS queue executes running and latest pending only
+PASS stale results cannot replace latest result
+PASS navigation invalidates outstanding result
+PASS destroyed owner receives no callback
+PASS worker exception becomes query error
+PASS database query uses worker-owned connection
+PASS reading test isolated database opens
+PASS simulate existing database before recommendation module
+PASS module installation requires confirmation
+PASS explicit optional module installation
+PASS module installation safely repeatable
+PASS administrator cannot read personal recommendations
+PASS guest cannot read interests
+PASS keywords normalized and deduplicated
+PASS create reading fixture account
+PASS create reading fixture profile
+PASS reader cannot impersonate another profile
+PASS new reader gets explicit cold-start fallback
+PASS new reader sees categories and empty preferences
+PASS save deduplicated interests with audit
+PASS preferences round trip
+PASS unknown category rejected
+PASS invalid category leaves previous interests intact
+PASS overlong keyword input rejected
+PASS more than ten keywords rejected
+PASS create recommendation score fixture
+PASS add available reading fixture copy
+PASS score is category30 plus keywords20 plus stock10
+PASS recommendation explains actual score and stock
+PASS recommendations limited to twenty
+PASS interested feedback persists
+PASS interested category feedback adds ten points
+PASS hide recommendation
+PASS hidden book excluded
+PASS invalid feedback rejected
+PASS missing book feedback rejected
+PASS reset feedback restores hidden recommendations and clears bonuses
+PASS create active reservation fixture
+PASS own active reservation excluded
+PASS cancel fixture reservation
+PASS cancelled reservation does not influence interest history
+PASS create active loan fixture
+PASS currently borrowed book excluded
+PASS return fixture loan
+PASS recent borrowing adds explainable category history points
+PASS age fixture loan outside recent window
+PASS old history excluded from ninety-day profile
+PASS disable reading fixture account
+PASS disabled user cannot read or write reading module
+PASS other reader stores independent feedback
+PASS other reader feedback cannot hide my book
+PASS inject reading audit failure
+PASS interest write fails when audit fails
+PASS interest transaction rolls back on audit failure
+PASS feedback transaction rolls back on audit failure
+PASS prepare feedback for backup
+PASS backup includes enabled reading module
+PASS version two backup has fifteen tables
+PASS restore reading module data
+PASS restored interests match source
+PASS restored feedback matches source
+PASS ranking sorted descending without duplicate books
+PASS create withdrawn recommendation fixture
+PASS withdrawn books excluded from recommendations and feedback
+PASS create interest-only category
+PASS select category without books
+PASS unused category deletion safely removes obsolete interest link
+PASS category cascade preserves keyword settings
+PASS empty preferences explicitly clear saved choices
+PASS old twelve-table backup remains accepted
+PASS legacy backup restores using current template
+PASS legacy restore starts with empty recommendation interests
+Backend checks: 128 passed, 0 failed; QCoreApplication only, no pages created.

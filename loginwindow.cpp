@@ -3,12 +3,35 @@
 #include "authservice.h"
 #include "revisionui.h"
 #include <QPushButton>
+#include "connectiondialog.h"
+#include "connectionsettings.h"
+#include <QTimer>
+#include "applog.h"
+#include <QDesktopServices>
+#include <QUrl>
+#include <QFileInfo>
+#include <QMessageBox>
 #include <QtConcurrent/QtConcurrentRun>
 
 LoginWindow::LoginWindow(QWidget *parent) : QWidget(parent),ui(new Ui::LoginWindow),m_watcher(new QFutureWatcher<AuthResult>(this)) {
     ui->setupUi(this);
-    ui->loginFootnote->setText(QString::fromUtf8("ç”¨æˆ·åå’Œå¯†ç éƒ½ç•™ç©ºå¯è¿›å…¥æ¸¸å®¢æ¨¡å¼ï¼›ä»»æ„é¡µé¢æŒ‰F1æŸ¥çœ‹å¸®åŠ©ã€‚"));
-    auto *helpButton=new QPushButton(QString::fromUtf8("æ“ä½œå¸®åŠ© F1"));helpButton->setObjectName("loginHelpButton");ui->loginFootnote->parentWidget()->layout()->addWidget(helpButton);connect(helpButton,&QPushButton::clicked,this,[this](){RevisionUi::help(this);});
+    auto *logsButton=new QPushButton(QString::fromUtf8("´ò¿ªÕï¶ÏÈÕÖ¾"),this);
+    logsButton->setObjectName("openDiagnosticsButton");
+    ui->loginFootnote->parentWidget()->layout()->addWidget(logsButton);
+    connect(logsButton,&QPushButton::clicked,this,[this](){
+        if(!QFileInfo::exists(AppLog::file())){QMessageBox::warning(this,"Õï¶ÏÈÕÖ¾","ÈÕÖ¾Î´ÄÜÐ´Èë£¬Çë¼ì²éµ±Ç°ÓÃ»§Ó¦ÓÃÊý¾ÝÄ¿Â¼µÄÐ´ÈëÈ¨ÏÞ¡£");return;}
+        if(!QDesktopServices::openUrl(QUrl::fromLocalFile(AppLog::directory())))QMessageBox::information(this,"Õï¶ÏÈÕÖ¾Î»ÖÃ",AppLog::directory());
+    });
+    auto *connectionButton=new QPushButton(QString::fromUtf8("Êý¾Ý¿âÁ¬½ÓÉèÖÃ"),this);
+    connectionButton->setObjectName("connectionSettingsButton");
+    ui->loginFootnote->parentWidget()->layout()->addWidget(connectionButton);
+    connect(connectionButton,&QPushButton::clicked,this,[this](){if(!m_busy){ConnectionDialog dialog(this);dialog.exec();}});
+    connect(m_watcher,&QFutureWatcher<AuthResult>::started,connectionButton,[connectionButton](){connectionButton->setEnabled(false);});
+    connect(m_watcher,&QFutureWatcher<AuthResult>::finished,connectionButton,[connectionButton](){connectionButton->setEnabled(true);});
+    if(!ConnectionSettings::configured()&&!ConnectionSettings::overridden())
+        QTimer::singleShot(0,this,[this](){ConnectionDialog dialog(this);dialog.exec();});
+    ui->loginFootnote->setText(QString::fromUtf8("ÓÃ»§ÃûºÍÃÜÂë¶¼Áô¿Õ¿É½øÈëÓÎ¿ÍÄ£Ê½£»ÈÎÒâÒ³Ãæ°´F1²é¿´°ïÖú¡£"));
+    auto *helpButton=new QPushButton(QString::fromUtf8("²Ù×÷°ïÖú F1"));helpButton->setObjectName("loginHelpButton");ui->loginFootnote->parentWidget()->layout()->addWidget(helpButton);connect(helpButton,&QPushButton::clicked,this,[this](){RevisionUi::help(this);});
     ui->passwordEdit->setEchoMode(QLineEdit::Password);
     ui->usernameEdit->setMaxLength(50);
     ui->passwordEdit->setMaxLength(256);
@@ -20,7 +43,7 @@ LoginWindow::LoginWindow(QWidget *parent) : QWidget(parent),ui(new Ui::LoginWind
         const auto result=m_watcher->result();
         m_busy=false;
         ui->usernameEdit->setEnabled(true);ui->passwordEdit->setEnabled(true);ui->loginButton->setEnabled(true);ui->showPasswordCheck->setEnabled(true);
-        ui->loginButton->setText(QString::fromUtf8("ç™» å½•"));
+        ui->loginButton->setText(QString::fromUtf8("µÇ Â¼"));
         ui->passwordEdit->clear();
         if(result.success){ui->errorLabel->clear();emit authenticated(result.session);}
         else {ui->errorLabel->setText(result.message);ui->passwordEdit->setFocus();}
@@ -32,10 +55,10 @@ void LoginWindow::submit(){
     if(m_busy)return;
     const QString username=ui->usernameEdit->text().trimmed();
     const QString password=ui->passwordEdit->text();
-    if(username.isEmpty() != password.isEmpty()){ui->errorLabel->setText(QString::fromUtf8("è¯·è¾“å…¥ç”¨æˆ·åå’Œå¯†ç ã€‚"));return;}
+    if(username.isEmpty() != password.isEmpty()){ui->errorLabel->setText(QString::fromUtf8("ÇëÊäÈëÓÃ»§ÃûºÍÃÜÂë¡£"));return;}
     m_busy=true;
-    ui->errorLabel->setText(QString::fromUtf8("æ­£åœ¨è¿žæŽ¥æ•°æ®åº“å¹¶éªŒè¯è´¦å·ï¼Œè¯·ç¨å€™â€¦"));
+    ui->errorLabel->setText(QString::fromUtf8("ÕýÔÚÁ¬½ÓÊý¾Ý¿â²¢ÑéÖ¤ÕËºÅ£¬ÇëÉÔºò¡­"));
     ui->usernameEdit->setEnabled(false);ui->passwordEdit->setEnabled(false);ui->loginButton->setEnabled(false);ui->showPasswordCheck->setEnabled(false);
-    ui->loginButton->setText(QString::fromUtf8("æ­£åœ¨éªŒè¯â€¦"));
+    ui->loginButton->setText(QString::fromUtf8("ÕýÔÚÑéÖ¤¡­"));
     m_watcher->setFuture(QtConcurrent::run([username,password](){return AuthService::authenticate(username,password);}));
 }

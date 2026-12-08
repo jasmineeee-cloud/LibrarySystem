@@ -18,7 +18,7 @@ ZIP下载后先完整解压，建议放在英文路径，例如D:/Projects/Libra
 
 ## 2 初始化新的演示环境
 
-database.cpp显式执行USE library_db，因此目前库名固定。如果本机已经有重要的同名库，请使用另一台机器或独立MySQL实例；不能只改DSN默认库便认为已隔离。不要导入覆盖已有数据。
+1.1.0可在登录页配置DSN和库名，旧默认值仍为LibraryDSN和library_db。随附SQL默认创建library_db；若要建立另一名称的新空库，先在两份SQL的副本中统一修改库名，再在连接设置中选同一个库。不要导入覆盖已有数据。
 
 在MySQL Workbench打开自己的测试连接，通过File → Open SQL Script依次打开执行：
 
@@ -49,7 +49,7 @@ SELECT COUNT(*) AS copy_count FROM library_db.book_copies;
 | User和Password | 自己的MySQL凭据，不是应用演示账号 |
 | Database | library_db |
 
-点击Test成功后保存。下载源码不会自动配置DSN，换Windows用户也要核对其可见性。当前程序直接使用DSN，并未读取config.local.ini或.env；单独新建这些文件不会改变连接。
+点击Test成功后保存。下载源码不会自动配置ODBC数据源，换Windows用户也要核对其可见性。首次启动会显示连接设置，也可点击登录页“数据库连接设置”。填写DSN名称与库名，点击测试连接，确认结构版本2后保存。修改字段后必须重新测试。配置仅在登录前修改，不会影响正在进行的操作。
 
 ## 4 构建和运行
 
@@ -78,3 +78,13 @@ SELECT COUNT(*) AS copy_count FROM library_db.book_copies;
 | 外馆连接失败 | 本地演示URL不是公网接口，真实接口需配置 |
 
 版本1连接后会执行升级逻辑，使用已有库前先备份；演示建议使用独立空环境。
+
+## 连接配置的位置与优先级
+
+默认配置保存在当前Windows用户的QStandardPaths::AppLocalDataLocation目录下的connection.ini。文件仅保存DSN名称和数据库名，不保存MySQL密码。取消首次设置仍可返回登录页，未保存时兼容旧默认值。
+
+自动测试或专门启动环境可以使用LIBRARY_DSN、LIBRARY_DATABASE覆盖设置，LIBRARY_CONFIG_FILE用于指定配置文件位置。有连接覆盖变量时，界面设置禁用，避免保存后不生效。普通使用不需要设置这些变量。不要把含凭据的环境变量提交到仓库。
+
+“测试连接”只读检查schema_info，缺少版本记录或不是版本2时提示，不创建或升级结构。原业务连接中的版本1升级逻辑保留；已有版本1库应先备份并按历史升级说明处理，不能靠初始化脚本覆盖。
+
+1.11.0：业务概览首页和深色界面已接入，维护功能位于“更多服务”。C/C++源码GBK无BOM；从源码构建需要Python3.9+，生成副本只放构建目录，运行包不需要Python。详见 UI_HOME_REDESIGN.md、SOURCE_ENCODING.md。

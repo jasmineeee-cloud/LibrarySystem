@@ -13,38 +13,38 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 ReaderDialog::ReaderDialog(const Session &session,const ReaderRecord &record,QWidget *parent):QDialog(parent),m_session(session),m_record(record),m_watcher(new QFutureWatcher<ReaderResult>(this)){
-    setObjectName("ReaderDialog");setWindowTitle(record.id?QString::fromUtf8("ä¿®æ”¹è¯»è€…èµ„æ–™"):QString::fromUtf8("ç™»è®°æ–°è¯»è€…"));resize(660,680);setMinimumSize(580,590);
+    setObjectName("ReaderDialog");setWindowTitle(record.id?QString::fromUtf8("ÐÞ¸Ä¶ÁÕß×ÊÁÏ"):QString::fromUtf8("µÇ¼ÇÐÂ¶ÁÕß"));resize(660,680);setMinimumSize(580,590);
     auto *layout=new QVBoxLayout(this);layout->setContentsMargins(24,22,24,22);layout->setSpacing(12);
-    auto *note=new QLabel(record.id?QString::fromUtf8("ä¿®æ”¹è¯»è€…èµ„æ–™ï¼Œç™»å½•ç”¨æˆ·åå’Œå¯†ç ä¿æŒä¸å˜ã€‚ç±»åˆ«è°ƒæ•´ä¸æ”¹å˜çŽ°æœ‰å€Ÿé˜…çš„åº”è¿˜æ—¥æœŸã€‚"):QString::fromUtf8("ä¸€æ¬¡ä¿å­˜åŒæ—¶åˆ›å»ºç™»å½•è´¦å·å’Œè¯»è€…èµ„æ–™ã€‚è¯·å°†åˆå§‹è´¦å·å’Œå¯†ç å‘ŠçŸ¥æœ¬äººã€‚"));note->setWordWrap(true);layout->addWidget(note);
+    auto *note=new QLabel(record.id?QString::fromUtf8("ÐÞ¸Ä¶ÁÕß×ÊÁÏ£¬µÇÂ¼ÓÃ»§ÃûºÍÃÜÂë±£³Ö²»±ä¡£Àà±ðµ÷Õû²»¸Ä±äÏÖÓÐ½èÔÄµÄÓ¦»¹ÈÕÆÚ¡£"):QString::fromUtf8("Ò»´Î±£´æÍ¬Ê±´´½¨µÇÂ¼ÕËºÅºÍ¶ÁÕß×ÊÁÏ¡£Çë½«³õÊ¼ÕËºÅºÍÃÜÂë¸æÖª±¾ÈË¡£"));note->setWordWrap(true);layout->addWidget(note);
     auto *scroll=new QScrollArea;scroll->setObjectName("readerScroll");scroll->setWidgetResizable(true);scroll->setFrameShape(QFrame::NoFrame);m_fields=new QWidget;m_fields->setObjectName("readerFields");scroll->setWidget(m_fields);auto *form=new QFormLayout(m_fields);form->setSpacing(10);form->setContentsMargins(0,4,12,4);layout->addWidget(scroll,1);
     auto edit=[&](const char *name,int max,const QString &value){auto *w=new QLineEdit(value,m_fields);w->setObjectName(name);w->setMaxLength(max);return w;};
-    m_username=edit("readerUsernameEdit",50,record.username);m_username->setReadOnly(record.id>0);m_username->setPlaceholderText("reader_demo01");form->addRow(QString::fromUtf8("ç™»å½•ç”¨æˆ·å *"),m_username);
+    m_username=edit("readerUsernameEdit",50,record.username);m_username->setReadOnly(record.id>0);m_username->setPlaceholderText("reader_demo01");form->addRow(QString::fromUtf8("µÇÂ¼ÓÃ»§Ãû *"),m_username);
     m_password=edit("initialPasswordEdit",128,{});m_password->setEchoMode(QLineEdit::Password);m_confirm=edit("confirmPasswordEdit",128,{});m_confirm->setEchoMode(QLineEdit::Password);
-    if(record.id==0){m_password->setPlaceholderText(QString::fromUtf8("è‡³å°‘ 8 ä½ï¼ŒåŒæ—¶åŒ…å«å­—æ¯å’Œæ•°å­—"));form->addRow(QString::fromUtf8("åˆå§‹å¯†ç  *"),m_password);form->addRow(QString::fromUtf8("ç¡®è®¤å¯†ç  *"),m_confirm);}else {m_password->hide();m_confirm->hide();}
-    m_number=edit("readerNumberEdit",30,record.readerNo);m_number->setPlaceholderText("R0007");form->addRow(QString::fromUtf8("è¯»è€…ç¼–å· *"),m_number);
-    m_name=edit("readerNameEdit",50,record.name);form->addRow(QString::fromUtf8("å§“å *"),m_name);
-    m_department=edit("readerDepartmentEdit",100,record.department);form->addRow(QString::fromUtf8("å­¦é™¢ï¼å•ä½ *"),m_department);
-    m_email=edit("readerEmailEdit",120,record.email);m_email->setPlaceholderText(QString::fromUtf8("å¯ç•™ç©º"));form->addRow(QString::fromUtf8("é‚®ç®±"),m_email);
-    m_type=new QComboBox;m_type->setObjectName("readerTypeCombo");m_type->addItem(QString::fromUtf8("è¯·é€‰æ‹©ç±»åˆ«"),0);form->addRow(QString::fromUtf8("è¯»è€…ç±»åˆ« *"),m_type);
-    m_until=new QDateEdit(record.validUntil.isValid()?record.validUntil:QDate::currentDate().addYears(2));m_until->setObjectName("readerValidUntilEdit");m_until->setDisplayFormat("yyyy-MM-dd");m_until->setCalendarPopup(true);form->addRow(QString::fromUtf8("æœ‰æ•ˆæœŸè‡³ *"),m_until);
+    if(record.id==0){m_password->setPlaceholderText(QString::fromUtf8("ÖÁÉÙ 8 Î»£¬Í¬Ê±°üº¬×ÖÄ¸ºÍÊý×Ö"));form->addRow(QString::fromUtf8("³õÊ¼ÃÜÂë *"),m_password);form->addRow(QString::fromUtf8("È·ÈÏÃÜÂë *"),m_confirm);}else {m_password->hide();m_confirm->hide();}
+    m_number=edit("readerNumberEdit",30,record.readerNo);m_number->setPlaceholderText("R0007");form->addRow(QString::fromUtf8("¶ÁÕß±àºÅ *"),m_number);
+    m_name=edit("readerNameEdit",50,record.name);form->addRow(QString::fromUtf8("ÐÕÃû *"),m_name);
+    m_department=edit("readerDepartmentEdit",100,record.department);form->addRow(QString::fromUtf8("Ñ§Ôº£¯µ¥Î» *"),m_department);
+    m_email=edit("readerEmailEdit",120,record.email);m_email->setPlaceholderText(QString::fromUtf8("¿ÉÁô¿Õ"));form->addRow(QString::fromUtf8("ÓÊÏä"),m_email);
+    m_type=new QComboBox;m_type->setObjectName("readerTypeCombo");m_type->addItem(QString::fromUtf8("ÇëÑ¡ÔñÀà±ð"),0);form->addRow(QString::fromUtf8("¶ÁÕßÀà±ð *"),m_type);
+    m_until=new QDateEdit(record.validUntil.isValid()?record.validUntil:QDate::currentDate().addYears(2));m_until->setObjectName("readerValidUntilEdit");m_until->setDisplayFormat("yyyy-MM-dd");m_until->setCalendarPopup(true);form->addRow(QString::fromUtf8("ÓÐÐ§ÆÚÖÁ *"),m_until);
     m_message=new QLabel;m_message->setObjectName("readerErrorLabel");m_message->setWordWrap(true);m_message->setMinimumHeight(44);m_message->setStyleSheet("color:#a33c32;");layout->addWidget(m_message);
-    auto *buttons=new QHBoxLayout;buttons->addStretch();m_cancel=new QPushButton(QString::fromUtf8("å–æ¶ˆ"));m_cancel->setObjectName("cancelReaderButton");m_save=new QPushButton(QString::fromUtf8("ä¿å­˜è¯»è€…"));m_save->setObjectName("saveReaderButton");buttons->addWidget(m_cancel);buttons->addWidget(m_save);layout->addLayout(buttons);
+    auto *buttons=new QHBoxLayout;buttons->addStretch();m_cancel=new QPushButton(QString::fromUtf8("È¡Ïû"));m_cancel->setObjectName("cancelReaderButton");m_save=new QPushButton(QString::fromUtf8("±£´æ¶ÁÕß"));m_save->setObjectName("saveReaderButton");buttons->addWidget(m_cancel);buttons->addWidget(m_save);layout->addLayout(buttons);
     connect(m_cancel,&QPushButton::clicked,this,&ReaderDialog::reject);connect(m_save,&QPushButton::clicked,this,[this](){save();});
     ReaderService service(session);QVector<QPair<int,QString>> rows;QString error;
     if(!service.readerTypes(rows,error)){m_message->setText(error);m_save->setEnabled(false);}else for(const auto &row:rows)m_type->addItem(row.second,row.first);
     m_type->setCurrentIndex(qMax(0,m_type->findData(record.typeId)));
     if(record.id==0)connect(m_type,&QComboBox::currentIndexChanged,this,[this](){Database db;QString error;if(!db.open(&error))return;QSqlQuery q(db.connection());q.prepare("SELECT valid_years FROM reader_types WHERE id=?");q.addBindValue(m_type->currentData());if(q.exec()&&q.next())m_until->setDate(QDate::currentDate().addYears(q.value(0).toInt()));});
     connect(m_watcher,&QFutureWatcher<ReaderResult>::finished,this,[this](){
-        const auto result=m_watcher->result();m_busy=false;m_fields->setEnabled(true);m_cancel->setEnabled(true);m_save->setEnabled(true);m_save->setText(QString::fromUtf8("ä¿å­˜è¯»è€…"));
+        const auto result=m_watcher->result();m_busy=false;m_fields->setEnabled(true);m_cancel->setEnabled(true);m_save->setEnabled(true);m_save->setText(QString::fromUtf8("±£´æ¶ÁÕß"));
         if(result.success){savedNumber=m_number->text().trimmed();savedMessage=result.message;m_password->clear();m_confirm->clear();accept();}else m_message->setText(result.message);
     });
 }
 void ReaderDialog::save(){
     if(m_busy)return;
-    if(m_record.id==0&&m_password->text()!=m_confirm->text()){m_message->setText(QString::fromUtf8("ä¸¤æ¬¡è¾“å…¥çš„å¯†ç ä¸ä¸€è‡´ã€‚"));return;}
+    if(m_record.id==0&&m_password->text()!=m_confirm->text()){m_message->setText(QString::fromUtf8("Á½´ÎÊäÈëµÄÃÜÂë²»Ò»ÖÂ¡£"));return;}
     auto record=m_record;record.username=m_username->text();record.readerNo=m_number->text();record.name=m_name->text();record.department=m_department->text();record.email=m_email->text();record.typeId=m_type->currentData().toInt();record.validUntil=m_until->date();
     const auto password=m_password->text();const auto session=m_session;
-    m_busy=true;m_fields->setEnabled(false);m_save->setEnabled(false);m_cancel->setEnabled(false);m_message->setText(QString::fromUtf8("æ­£åœ¨éªŒè¯å¹¶ä¿å­˜ï¼Œè¯·ç¨å€™â€¦"));m_save->setText(QString::fromUtf8("æ­£åœ¨ä¿å­˜â€¦"));
+    m_busy=true;m_fields->setEnabled(false);m_save->setEnabled(false);m_cancel->setEnabled(false);m_message->setText(QString::fromUtf8("ÕýÔÚÑéÖ¤²¢±£´æ£¬ÇëÉÔºò¡­"));m_save->setText(QString::fromUtf8("ÕýÔÚ±£´æ¡­"));
     m_watcher->setFuture(QtConcurrent::run([session,record,password](){ReaderService service(session);return service.saveReader(record,password);}));
 }
 void ReaderDialog::reject(){if(!m_busy){m_password->clear();m_confirm->clear();QDialog::reject();}}

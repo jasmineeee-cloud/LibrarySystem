@@ -9,6 +9,7 @@ struct Session {
     QString username;
     QString role;
     QString displayName;
+    QString confirmationToken;
     bool isGuest() const { return role == "guest" && userId==0 && readerId==0; }
     bool isAdmin() const { return role == "admin"; }
 };

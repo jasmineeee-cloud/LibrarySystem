@@ -1,106 +1,101 @@
 # 校园图书馆管理系统
 
-基于 **C++17 · Qt Widgets · MySQL · QODBC** 的 Windows 桌面应用。围绕馆藏、读者和流通业务，实现管理员工作台、读者中心与游客访问。
+**C++17 · Qt Widgets · MySQL · QODBC · Windows**
 
-[快速开始](docs/GETTING_STARTED.md) · [功能操作文档](docs/INDEX.md) · [设计说明](docs/ARCHITECTURE.md) · [验证清单](docs/VALIDATION.md)
+一个包含管理员工作台、读者中心和游客模式的桌面图书馆管理项目。当前源码版本 **1.12.0**，提供分类导航、借还预约、可解释推荐及馆藏供需分析。
+
+[快速开始](docs/GETTING_STARTED.md) · [使用文档](docs/INDEX.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [验证范围](docs/VALIDATION.md)
 
 ## 界面预览
 
-### 登录与游客入口
-
-![登录页面](docs/screenshots/login.png)
-
-### 管理员工作台
-
-![管理员馆藏管理](docs/screenshots/admin.png)
+![管理员业务概览](docs/screenshots/v1.11-admin-home-1440.png)
 
 <details>
-<summary>展开查看读者中心和数据统计</summary>
+<summary>查看读者端与登录页</summary>
 
-![读者借阅中心](docs/screenshots/reader.png)
-
-![数据统计](docs/screenshots/report-statistics.png)
+![读者首页](docs/screenshots/v1.11-reader-home-1440.png)
+![登录页](docs/screenshots/v1.11-login.png)
 
 </details>
 
-截图来自本项目前期的课程演示与测试环境，使用虚构图书和读者资料。账号、时间、统计数量及部分提示可能与重新初始化后的状态不同，以当前源码和数据库为准。
+截图来自1.11.0隔离测试的虚构样例。1.12.0进一步将侧栏整理为分类导航，尚未重新进行页面验收；数字和日期以实际数据库为准。
 
 ## 功能
 
-| 角色 | 可使用的功能 |
+| 身份 | 功能 |
 | --- | --- |
-| 管理员 | 书目、分类与实体册维护；读者及账号管理；借还办理；预约队列；逾期、罚金与催还；公告、消息及统计 |
-| 读者 | 馆藏检索、自助借还、续借、预约与取消；个人借阅和预约历史；资料与密码维护；公告和站内消息 |
+| 管理员 | 书目、分类、实体册、读者及账号维护；借还办理、预约取书、超期催还、公告与统计；审计、备份和恢复 |
+| 读者 | 馆藏检索、自助借还、续借、预约及取消；个人记录与资料；阅读发现、预约助手、消息公告 |
 | 游客 | 公开馆藏、借阅规则、公开公告及获准访问的跨馆目录 |
 
-- **书目与实体册分开管理**：同一书目可以登记多个条码，借阅落实到具体实体册。
-- **业务校验**：检查借阅限额、读者资格、逾期、续借次数和预约优先权。
-- **预约流程**：申请、排队、到书待取、取消、过期顺延和取书衔接借阅。
-- **查询统计**：借阅历史、逾期、预约记录及馆藏、热门图书、月度借还等统计。
-- **跨馆目录**：支持兼容JSON的HTTP接口与本地虚构目录演示，未预置真实学校接口。
+- **借还预约闭环**：按实体册条码管理，保留历史；校验额度、证件、超期和预约优先顺序。
+- **可解释推荐**：结合兴趣、近90天借阅/预约与反馈评分，并展示推荐原因，不接大模型。
+- **预约与库存助手**：本人排队位置、附带假设的等待估算和当前可借替代书；不支持可靠估计时明确提示。
+- **采购辅助**：分析预约压力、周转和低流通馆藏；按预算生成参考草案，不自动下单或修改库存。
+- **数据维护**：分页与后台查询、CSV/PDF导出、打印预览、事务审计及恢复到新库。
 
-## 技术组成
+[阅读发现](docs/READING_DISCOVERY.md) · [供需分析](docs/SUPPLY_DEMAND.md) · [分类导航](docs/GROUPED_NAVIGATION.md) · [备份恢复](docs/BACKUP_RECOVERY.md)
 
-| 部分 | 实现 |
-| --- | --- |
-| 语言与界面 | C++17、Qt Widgets、Qt Designer界面文件 |
-| 构建 | qmake，入口LibrarySystem.pro |
-| 数据访问 | Qt SQL、QODBC、MySQL |
-| 网络与异步 | Qt Network、Qt Concurrent |
-| 密码存储 | 随机盐与PBKDF2-HMAC-SHA256 |
+## 运行环境与快速开始
 
-## 快速开始
+本机已验证Windows、Qt 6.12.0 / MinGW 64位、MySQL 8兼容环境和64位MySQL ODBC驱动。源码构建额外需要Python3.9+；qmake入口为 [LibrarySystem.pro](LibrarySystem.pro)。
 
-本机已验证的编译环境为 **Windows、Qt 6.12.0、MinGW 64位**。初始化脚本采用MySQL 8的utf8mb4_0900_ai_ci排序规则，需要匹配的64位MySQL ODBC驱动。
+1. 将源码放在独立目录；准备新的空测试数据库。
+2. 依次导入 [结构](database/00_schema_v2.sql) 和 [虚构样例](database/01_demo_data.sql)。已有业务库不要重复导入初始化脚本。
+3. 在Windows的64位ODBC管理器配置自己的MySQL凭据，通常DSN为LibraryDSN，数据库为library_db。
+4. 用Qt Creator打开工程、选择64位Kit并构建；登录页配置DSN和库名，测试连接后保存。
 
-1. 获取源码，在独立MySQL测试环境准备新的空库环境。
-2. 依次执行[结构脚本](database/00_schema_v2.sql)与[虚构样例脚本](database/01_demo_data.sql)。**不要在已有业务库重复导入。**
-3. 在Windows的ODBC数据源管理器（64位）创建LibraryDSN，配置到library_db，使用自己的MySQL凭据测试并保存。
-4. 用Qt Creator打开[LibrarySystem.pro](LibrarySystem.pro)，选择匹配的64位Kit，配置、构建并运行。
+详细步骤见 [运行指南](docs/GETTING_STARTED.md)。已有库的审计及阅读推荐模块按对应指南显式启用。
 
-详细操作和错误排查见[从源码运行指南](docs/GETTING_STARTED.md)。程序使用DSN保存的凭据，不分发本机ODBC配置或MySQL root密码。
+### 虚构样例账号
 
-### 新样例库的演示账号
-
-| 账号 | 初始演示密码 | 身份 |
+| 用户名 | 初始演示密码 | 身份 |
 | --- | --- | --- |
 | admin | Admin@2026 | 管理员 |
-| student01至student04 | Student@2026 | 学生读者 |
-| teacher01至teacher02 | Teacher@2026 | 教师读者 |
+| student01～student04 | Student@2026 | 学生 |
+| teacher01～teacher02 | Teacher@2026 | 教师 |
 
-这些账号仅适用于随附虚构样例，与MySQL账号不同。已有库修改过密码后应使用实际密码。用户名和密码均留空可进入游客模式，需要数据库的页面仍要求数据库可用。
+仅适用于随附样例库，改过密码后使用实际密码。用户名与密码都留空进入游客。上述密码不是MySQL凭据。
 
-## 代码导航
+## 源码编码
+
+**所有交付C/C++源码使用GBK（Windows-936）、无BOM。** GitHub网页不保证正确解码GBK中文，本地请以GBK重新载入。构建脚本在build目录生成UTF-8临时编译副本，Qt依赖保持原编码；不要修改这些副本。
+
+详见 [编码与增量构建说明](docs/SOURCE_ENCODING.md)。SQL、Markdown、Python和工程文件使用各自明确的编码，不随C/C++一起转成GBK。
+
+## 目录
 
 ```text
-LibrarySystem.pro             qmake工程入口
-main.cpp                      登录与主窗口生命周期
-loginwindow.* / mainwindow.*  界面和交互
-database.* / schema_upgrade.* 连接与结构版本检查
-session.h / authservice.*     会话和认证
-bookservice.*                书目与实体册
-readerservice.*               读者管理
-loanservice.*                借还与预约取书
-circulationservice.*         续借与预约队列
-revisionservice.*            公告消息等扩展业务
-revisionqueries.cpp          扩展查询
-revisionui.*                 扩展界面与帮助
-dataservice*.cpp             列表查询和统计
-theme.*                      界面样式
-database/                    初始化结构和虚构样例
-docs/                        运行教程 操作指南 设计说明 截图
+LibrarySystem.pro        qmake入口
+*service.*               业务规则与数据库查询
+mainwindow* / *dialog.*  界面与交互
+dashboard* / theme.*     首页与深色界面
+database/                结构、约束、视图与虚构样例
+docs/                    使用、设计、验证和截图
+scripts/                 构建、编码、隔离测试与打包
+tests/                   后台及页面专项测试
+.github/                 仓库自动检查与反馈模板
 ```
 
-设计细节见[设计说明](docs/ARCHITECTURE.md)。
+## 验证
 
-## 验证与使用范围
+本地最近后台检查为240项通过；1.11.0页面专项为121项通过。1.12.0分类导航未执行页面测试，历史通过数不代表每个新版本已完整验收。[实际记录](docs/VALIDATION.md)。
 
-上传副本准备时已在本机完成源码完整性检查及Release编译。本轮文档整理验证图片和链接，不将历史测试结果表述为本轮全量回归结果。见[验证清单](docs/VALIDATION.md)。
+```powershell
+python scripts/check_source_encoding.py
+python scripts/check_repository.py
+.\scripts\build.ps1
+.\scripts\test-backend.ps1
+```
 
-这是课程与学习用途的桌面项目。权限主要在客户端C++服务层实施，并非独立可信的网络服务端。用于真实多用户部署前需重新设计服务端授权与数据库访问。罚金是业务记录，不是在线支付；预约到期处理依赖程序运行和刷新，不是常驻后台服务。
+构建和数据库测试的工具路径需匹配本机。页面测试会打开窗口，须先取得当次许可。GitHub Actions仅执行编码与仓库文件检查，不代表Qt编译或数据库回归通过。
 
-本仓库以源码为交付内容，本次未发布Windows二进制版本。旧安装包说明仅作归档，不表示仓库已有对应下载。
+## 发布与反馈
 
-## 项目说明
+[上传GitHub步骤](docs/GITHUB_UPLOAD.md) · [Windows运行包说明](PACKAGING.md) · [贡献说明](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
 
-本仓库用于展示个人课程项目和学习成果，功能以源码实际行为为准。尚未选择开源许可证；公开查看不代表已授予任意复制、修改和分发的许可。
+运行包通过Releases附件分发，build、dist、连接配置和个人备份不进入源码提交。数据库仍需用户自行配置。
+
+布局参考BookOrbit公开展示的视觉组织，界面围绕本项目现有业务设计，没有书籍封面或书架。外馆接口为兼容JSON接口与本地虚构演示，不声称接入真实学校；等待估算、参考价与演示罚金不等于真实服务承诺。
+
+当前仓库未声明开源许可证，未附加MIT等授权文本。

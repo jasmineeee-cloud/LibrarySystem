@@ -1,0 +1,11 @@
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+
+[*.{md,sql,py,yml,yaml,json,pro,pri,ui}]
+charset = utf-8
+
+# C/C++ remains GBK; EditorConfig has no standard GBK charset value.
+# Follow docs/SOURCE_ENCODING.md rather than assigning UTF-8 to C/C++.

@@ -5,6 +5,9 @@
 #include "readerservice.h"
 class QPushButton;class QCheckBox;class QLineEdit;class QDateEdit;class QComboBox;class QLabel;
 class RevisionUi;
+class AsyncQuery;
+class DashboardWidget;
+class QStackedWidget;
 namespace Ui { class MainWindow; }
 
 class MainWindow : public QMainWindow {
@@ -16,6 +19,23 @@ signals:
     void logoutRequested();
 private:
     void reload();
+    void setupDashboard();
+    void showHome();
+    void dashboardAction(const QString &key);
+    DashboardWidget *m_dashboard=nullptr;
+    QStackedWidget *m_pages=nullptr;
+    QPushButton *m_homeButton=nullptr;
+    bool m_isHome=false;
+    AsyncQuery *m_queries=nullptr;
+    void showDetails();
+    void exportReport();
+    QPushButton *m_export=nullptr;
+    QWidget *m_pager=nullptr;
+    QPushButton *m_previous=nullptr,*m_next=nullptr;
+    QComboBox *m_pageSize=nullptr;
+    QLabel *m_pageLabel=nullptr;
+    int m_pageIndex=0;
+    QString m_querySignature,m_tableResource,m_focusKey;
     void configureReports();
     void updateReportDates();
     ReportFilter reportFilter() const;

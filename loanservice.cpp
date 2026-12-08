@@ -1,114 +1,118 @@
+#include "audit.h"
 #include "loanservice.h"
 #include "circulationservice.h"
 #include <QSqlQuery>
 #include <QVariant>
 #include <QDateTime>
+#include <QSqlError>
+#include "applog.h"
 
 bool LoanService::authorize(QString &error){
     if(!m_database.open(&error))return false;
     QSqlQuery q(m_database.connection());q.prepare(QString("SELECT role,status FROM users WHERE id=?")+(m_session.isAdmin()?" FOR SHARE":""));q.addBindValue(m_session.userId);
     if((m_session.role!="admin"&&m_session.role!="reader")||!q.exec()||!q.next()||q.value(0).toString()!=m_session.role||q.value(1).toString()!="active"){
-        error=QString::fromUtf8("è¯·ä½¿ç”¨æœ‰æ•ˆçš„ç®¡ç†å‘˜æˆ–è¯»è€…è´¦å·åŠç†å€Ÿè¿˜ã€‚");return false;
+        error=QString::fromUtf8("ÇëÊ¹ÓÃÓĞĞ§µÄ¹ÜÀíÔ±»ò¶ÁÕßÕËºÅ°ìÀí½è»¹¡£");return false;
     }return true;
 }
-LoanResult LoanService::fail(const QString &message){m_database.connection().rollback();return {false,message,0};}
+LoanResult LoanService::fail(const QString &message){m_database.connection().rollback();const auto result=m_queryFailure.isEmpty()?message:m_queryFailure;m_queryFailure.clear();return {false,result,0};}
 LoanResult LoanService::finish(qint64 id,const QString &message){
-    if(!m_database.connection().commit())return fail(QString::fromUtf8("æäº¤å¤±è´¥ï¼Œè¯·åˆ·æ–°å€Ÿé˜…è®°å½•åç¡®è®¤ç»“æœã€‚"));
+    if(!Audit::append(m_database.connection(),m_session,"loan.write",QString::number(id)))return fail("Éó¼ÆÎ´ÆôÓÃ»ò¼ÇÂ¼Ê§°Ü£¬²Ù×÷»Ø¹ö¡£");
+    if(!m_database.connection().commit())return fail(QString::fromUtf8("Ìá½»Ê§°Ü£¬ÇëË¢ĞÂ½èÔÄ¼ÇÂ¼ºóÈ·ÈÏ½á¹û¡£"));
     return {true,message,id};
 }
 LoanResult LoanService::borrow(const QString &readerNo,const QString &barcode,qint64 expectedReservation){
-    if(readerNo.trimmed().isEmpty()||barcode.trimmed().isEmpty()||readerNo.trimmed().size()>30||barcode.trimmed().size()>40)return {false,QString::fromUtf8("è¯·å¡«å†™æœ‰æ•ˆçš„è¯»è€…ç¼–å·å’Œå®ä½“å†Œæ¡ç ã€‚"),0};
+    if(readerNo.trimmed().isEmpty()||barcode.trimmed().isEmpty()||readerNo.trimmed().size()>30||barcode.trimmed().size()>40)return {false,QString::fromUtf8("ÇëÌîĞ´ÓĞĞ§µÄ¶ÁÕß±àºÅºÍÊµÌå²áÌõÂë¡£"),0};
     QString error;if(!m_database.open(&error))return {false,error,0};
-    auto db=m_database.connection();if(!db.transaction())return {false,QString::fromUtf8("æ— æ³•å¼€å§‹å€Ÿé˜…ï¼Œè¯·é‡è¯•ã€‚"),0};
+    auto db=m_database.connection();if(!db.transaction())return {false,QString::fromUtf8("ÎŞ·¨¿ªÊ¼½èÔÄ£¬ÇëÖØÊÔ¡£"),0};
     if(!authorize(error))return fail(error);
-    auto run=[&](QSqlQuery &q,const QString &sql,const QList<QVariant> &v){q.prepare(sql);for(const auto &x:v)q.addBindValue(x);return q.exec();};
+    auto run=[&](QSqlQuery &q,const QString &sql,const QList<QVariant> &v){q.prepare(sql);for(const auto &x:v)q.addBindValue(x);const bool ok=q.exec();if(!ok){const auto detail=q.lastError().text();const auto hint=AppLog::databaseFailure("loan.query",detail);if(q.lastError().nativeErrorCode().contains("1205")||q.lastError().nativeErrorCode().contains("1213")||detail.contains("lock wait",Qt::CaseInsensitive)||detail.contains("deadlock",Qt::CaseInsensitive))m_queryFailure=hint;}return ok;};
     QSqlQuery q(db);
-    if(!run(q,"SELECT id,book_id FROM book_copies WHERE barcode=?",{barcode.trimmed()})||!q.next())return fail(QString::fromUtf8("å®ä½“å†Œæ¡ç ä¸å­˜åœ¨ã€‚è¯·åœ¨å®ä½“å†Œç®¡ç†ä¸­æŸ¥çœ‹æ¡ç ã€‚"));
+    if(!run(q,"SELECT id,book_id FROM book_copies WHERE barcode=?",{barcode.trimmed()})||!q.next())return fail(QString::fromUtf8("ÊµÌå²áÌõÂë²»´æÔÚ¡£ÇëÔÚÊµÌå²á¹ÜÀíÖĞ²é¿´ÌõÂë¡£"));
     const auto copyId=q.value(0).toLongLong(),bookId=q.value(1).toLongLong();
     q.finish();
     // Lock order: book -> target user -> reader -> copy -> loans/reservations.
     // Book mutations serialize on book; reader mutations serialize on user/reader.
-    if(!run(q,"SELECT status FROM books WHERE id=? FOR UPDATE",{bookId})||!q.next()||q.value(0).toString()!="active")return fail(QString::fromUtf8("è¯¥å›¾ä¹¦å·²æ³¨é”€æˆ–ä¸å­˜åœ¨ï¼Œä¸èƒ½å€Ÿå‡ºã€‚"));
+    if(!run(q,"SELECT status FROM books WHERE id=? FOR UPDATE",{bookId})||!q.next()||q.value(0).toString()!="active")return fail(QString::fromUtf8("¸ÃÍ¼ÊéÒÑ×¢Ïú»ò²»´æÔÚ£¬²»ÄÜ½è³ö¡£"));
     q.finish();
-    if(!run(q,"SELECT id,user_id FROM readers WHERE reader_no=?",{readerNo.trimmed()})||!q.next())return fail(QString::fromUtf8("è¯»è€…ç¼–å·ä¸å­˜åœ¨ã€‚"));
+    if(!run(q,"SELECT id,user_id FROM readers WHERE reader_no=?",{readerNo.trimmed()})||!q.next())return fail(QString::fromUtf8("¶ÁÕß±àºÅ²»´æÔÚ¡£"));
     const auto readerId=q.value(0).toLongLong(),userId=q.value(1).toLongLong();
-    if(!m_session.isAdmin()&&(readerId!=m_session.readerId||userId!=m_session.userId))return fail(QString::fromUtf8("åªèƒ½ä¸ºè‡ªå·±åŠç†å€Ÿé˜…ã€‚"));
+    if(!m_session.isAdmin()&&(readerId!=m_session.readerId||userId!=m_session.userId))return fail(QString::fromUtf8("Ö»ÄÜÎª×Ô¼º°ìÀí½èÔÄ¡£"));
     q.finish();
-    if(!run(q,"SELECT role,status FROM users WHERE id=? FOR UPDATE",{userId})||!q.next()||q.value(0).toString()!="reader"||q.value(1).toString()!="active")return fail(QString::fromUtf8("è¯»è€…è´¦å·å·²åœç”¨ã€‚"));
+    if(!run(q,"SELECT role,status FROM users WHERE id=? FOR UPDATE",{userId})||!q.next()||q.value(0).toString()!="reader"||q.value(1).toString()!="active")return fail(QString::fromUtf8("¶ÁÕßÕËºÅÒÑÍ£ÓÃ¡£"));
     q.finish();
-    if(!run(q,"SELECT status,valid_until,reader_type_id FROM readers WHERE id=? FOR UPDATE",{readerId})||!q.next()||q.value(0).toString()!="active")return fail(QString::fromUtf8("è¯»è€…å·²æš‚åœå€Ÿé˜…æˆ–æ³¨é”€ï¼Œä¸èƒ½å€Ÿä¹¦ã€‚"));
+    if(!run(q,"SELECT status,valid_until,reader_type_id FROM readers WHERE id=? FOR UPDATE",{readerId})||!q.next()||q.value(0).toString()!="active")return fail(QString::fromUtf8("¶ÁÕßÒÑÔİÍ£½èÔÄ»ò×¢Ïú£¬²»ÄÜ½èÊé¡£"));
     const auto validUntil=q.value(1).toDate();const int typeId=q.value(2).toInt();
     q.finish();
-    if(!run(q,"SELECT max_loans,loan_days,CURRENT_DATE(),NOW(),fine_rate FROM reader_types WHERE id=? FOR SHARE",{typeId})||!q.next())return fail(QString::fromUtf8("è¯»å–å€Ÿé˜…è§„åˆ™å¤±è´¥ã€‚"));
+    if(!run(q,"SELECT max_loans,loan_days,CURRENT_DATE(),NOW(),fine_rate FROM reader_types WHERE id=? FOR SHARE",{typeId})||!q.next())return fail(QString::fromUtf8("¶ÁÈ¡½èÔÄ¹æÔòÊ§°Ü¡£"));
     const int maxLoans=q.value(0).toInt(),days=q.value(1).toInt();const auto today=q.value(2).toDate();const auto now=q.value(3).toDateTime();const auto fineRate=q.value(4);
     q.finish();
-    if(!validUntil.isValid()||validUntil<today)return fail(QString::fromUtf8("è¯»è€…è¯å·²ç»è¿‡æœŸï¼Œä¸èƒ½å€Ÿä¹¦ã€‚"));
-    if(!run(q,"SELECT status FROM book_copies WHERE id=? AND book_id=? FOR UPDATE",{copyId,bookId})||!q.next()||q.value(0).toString()!="circulating")return fail(QString::fromUtf8("è¯¥å®ä½“å†Œå¤„äºç»´ä¿®ã€ä¸¢å¤±æˆ–æ³¨é”€çŠ¶æ€ï¼Œä¸èƒ½å€Ÿå‡ºã€‚"));
+    if(!validUntil.isValid()||validUntil<today)return fail(QString::fromUtf8("¶ÁÕßÖ¤ÒÑ¾­¹ıÆÚ£¬²»ÄÜ½èÊé¡£"));
+    if(!run(q,"SELECT status FROM book_copies WHERE id=? AND book_id=? FOR UPDATE",{copyId,bookId})||!q.next()||q.value(0).toString()!="circulating")return fail(QString::fromUtf8("¸ÃÊµÌå²á´¦ÓÚÎ¬ĞŞ¡¢¶ªÊ§»ò×¢Ïú×´Ì¬£¬²»ÄÜ½è³ö¡£"));
     q.finish();
-    if(!run(q,"SELECT id,due_at,copy_id FROM loans WHERE reader_id=? AND returned_at IS NULL FOR UPDATE",{readerId}))return fail(QString::fromUtf8("è¯»å–å½“å‰å€Ÿé˜…å¤±è´¥ã€‚"));
+    if(!run(q,"SELECT id,due_at,copy_id FROM loans WHERE reader_id=? AND returned_at IS NULL FOR UPDATE",{readerId}))return fail(QString::fromUtf8("¶ÁÈ¡µ±Ç°½èÔÄÊ§°Ü¡£"));
     int count=0;bool overdue=false;while(q.next()){++count;overdue=overdue||q.value(1).toDateTime()<now;}q.finish();
-    if(overdue)return fail(QString::fromUtf8("è¯¥è¯»è€…æœ‰è¶…æœŸæœªè¿˜å›¾ä¹¦ï¼Œè¯·å…ˆåŠç†å½’è¿˜ã€‚"));
-    if(count>=maxLoans)return fail(QString::fromUtf8("å·²è¾¾åˆ°å€Ÿé˜…ä¸Šé™ï¼ˆ%1 å†Œï¼‰ã€‚").arg(maxLoans));
-    if(!run(q,"SELECT id FROM loans WHERE copy_id=? AND returned_at IS NULL FOR UPDATE",{copyId}))return fail(QString::fromUtf8("æ£€æŸ¥å®ä½“å†Œå€Ÿé˜…çŠ¶æ€å¤±è´¥ã€‚"));
-    if(q.next())return fail(QString::fromUtf8("è¯¥å®ä½“å†Œå·²è¢«å€Ÿå‡ºï¼Œè¯·é€‰æ‹©å…¶ä»–æ¡ç ã€‚"));
+    if(overdue)return fail(QString::fromUtf8("¸Ã¶ÁÕßÓĞ³¬ÆÚÎ´»¹Í¼Êé£¬ÇëÏÈ°ìÀí¹é»¹¡£"));
+    if(count>=maxLoans)return fail(QString::fromUtf8("ÒÑ´ïµ½½èÔÄÉÏÏŞ£¨%1 ²á£©¡£").arg(maxLoans));
+    if(!run(q,"SELECT id FROM loans WHERE active_copy_id=? FOR UPDATE",{copyId}))return fail(QString::fromUtf8("¼ì²éÊµÌå²á½èÔÄ×´Ì¬Ê§°Ü¡£"));
+    if(q.next())return fail(QString::fromUtf8("¸ÃÊµÌå²áÒÑ±»½è³ö£¬ÇëÑ¡ÔñÆäËûÌõÂë¡£"));
     q.finish();
     if(!CirculationService::syncBookLocked(db,bookId,error))return fail(error);
-    if(!run(q,"SELECT id,reader_id,status,pickup_deadline,NOW() FROM reservations WHERE book_id=? AND status IN('waiting','notified') ORDER BY reserved_at,id FOR UPDATE",{bookId}))return fail(QString::fromUtf8("è¯»å–é¢„çº¦é˜Ÿåˆ—å¤±è´¥ã€‚"));
+    if(!run(q,"SELECT id,reader_id,status,pickup_deadline,NOW() FROM reservations WHERE book_id=? AND status IN('waiting','notified') ORDER BY reserved_at,id FOR UPDATE",{bookId}))return fail(QString::fromUtf8("¶ÁÈ¡Ô¤Ô¼¶ÓÁĞÊ§°Ü¡£"));
     qint64 reservationId=0;
     if(q.next()){
-        if(q.value(1).toLongLong()!=readerId)return fail(QString::fromUtf8("è¿™æœ¬ä¹¦æœ‰å…¶ä»–è¯»è€…åœ¨é¢„çº¦é˜Ÿé¦–ï¼Œè¯·ä¼˜å…ˆä¸ºé¢„çº¦è¯»è€…åŠç†ã€‚"));
+        if(q.value(1).toLongLong()!=readerId)return fail(QString::fromUtf8("Õâ±¾ÊéÓĞÆäËû¶ÁÕßÔÚÔ¤Ô¼¶ÓÊ×£¬ÇëÓÅÏÈÎªÔ¤Ô¼¶ÁÕß°ìÀí¡£"));
         reservationId=q.value(0).toLongLong();
-        if(q.value(2).toString()!="notified"||q.value(3).isNull()||q.value(3).toDateTime()<=q.value(4).toDateTime())return fail(QString::fromUtf8("é¢„çº¦å°šæœªå¾…å–ä¹¦æˆ–å·²è¿‡æœŸï¼Œè¯·åˆ·æ–°é¢„çº¦é˜Ÿåˆ—ã€‚"));
+        if(q.value(2).toString()!="notified"||q.value(3).isNull()||q.value(3).toDateTime()<=q.value(4).toDateTime())return fail(QString::fromUtf8("Ô¤Ô¼ÉĞÎ´´ıÈ¡Êé»òÒÑ¹ıÆÚ£¬ÇëË¢ĞÂÔ¤Ô¼¶ÓÁĞ¡£"));
     }
     q.finish();
-    if(reservationId>0&&!m_session.isAdmin())return fail(QString::fromUtf8("é¢„çº¦å–ä¹¦è¯·è”ç³»ç®¡ç†å‘˜æ ¸éªŒï¼Œä¸èƒ½é€šè¿‡è‡ªåŠ©å€Ÿé˜…è·³è¿‡å–ä¹¦æµç¨‹ã€‚"));
-    if(expectedReservation>0&&reservationId!=expectedReservation)return fail(QString::fromUtf8("æ‰€é€‰é¢„çº¦å·²å¤±æ•ˆæˆ–ä¸æ˜¯é˜Ÿé¦–ï¼Œæœ¬æ¬¡å–ä¹¦æœªä¿å­˜ã€‚"));
-    if(!run(q,"INSERT INTO loans(reader_id,copy_id,borrowed_at,due_at,fine_rate) VALUES(?,?,?,DATE_ADD(?,INTERVAL ? DAY),?)",{readerId,copyId,now,now,days,fineRate}))return fail(QString::fromUtf8("å€Ÿé˜…ä¿å­˜å¤±è´¥ï¼Œå®ä½“å†Œå¯èƒ½åˆšè¢«å€Ÿèµ°ï¼›è¯·åˆ·æ–°åé‡è¯•ã€‚"));
+    if(reservationId>0&&!m_session.isAdmin())return fail(QString::fromUtf8("Ô¤Ô¼È¡ÊéÇëÁªÏµ¹ÜÀíÔ±ºËÑé£¬²»ÄÜÍ¨¹ı×ÔÖú½èÔÄÌø¹ıÈ¡ÊéÁ÷³Ì¡£"));
+    if(expectedReservation>0&&reservationId!=expectedReservation)return fail(QString::fromUtf8("ËùÑ¡Ô¤Ô¼ÒÑÊ§Ğ§»ò²»ÊÇ¶ÓÊ×£¬±¾´ÎÈ¡ÊéÎ´±£´æ¡£"));
+    if(!run(q,"INSERT INTO loans(reader_id,copy_id,borrowed_at,due_at,fine_rate) VALUES(?,?,?,DATE_ADD(?,INTERVAL ? DAY),?)",{readerId,copyId,now,now,days,fineRate}))return fail(QString::fromUtf8("½èÔÄ±£´æÊ§°Ü£¬ÊµÌå²á¿ÉÄÜ¸Õ±»½è×ß£»ÇëË¢ĞÂºóÖØÊÔ¡£"));
     q.finish();
-    if(!q.exec("SELECT LAST_INSERT_ID()")||!q.next())return fail(QString::fromUtf8("è¯»å–å€Ÿé˜…ç¼–å·å¤±è´¥ã€‚"));
+    if(!q.exec("SELECT LAST_INSERT_ID()")||!q.next())return fail(QString::fromUtf8("¶ÁÈ¡½èÔÄ±àºÅÊ§°Ü¡£"));
     const auto id=q.value(0).toLongLong();
     q.finish();
-    if(reservationId&&!run(q,"UPDATE reservations SET status='fulfilled',closed_at=NOW() WHERE id=?",{reservationId}))return fail(QString::fromUtf8("å®Œæˆé¢„çº¦å¤±è´¥ï¼Œæœ¬æ¬¡å€Ÿé˜…æœªä¿å­˜ã€‚"));
+    if(reservationId&&!run(q,"UPDATE reservations SET status='fulfilled',closed_at=NOW() WHERE id=?",{reservationId}))return fail(QString::fromUtf8("Íê³ÉÔ¤Ô¼Ê§°Ü£¬±¾´Î½èÔÄÎ´±£´æ¡£"));
     q.finish();
     if(!CirculationService::syncBookLocked(db,bookId,error))return fail(error);
-    return finish(id,QString::fromUtf8("å€Ÿä¹¦æˆåŠŸï¼šå€Ÿé˜…ç¼–å· %1ï¼Œåº”è¿˜æ—¥æœŸ %2ï¼ˆå€ŸæœŸ %3 å¤©ï¼‰ã€‚").arg(id).arg(now.addDays(days).toString("yyyy-MM-dd HH:mm")).arg(days));
+    return finish(id,QString::fromUtf8("½èÊé³É¹¦£º½èÔÄ±àºÅ %1£¬Ó¦»¹ÈÕÆÚ %2£¨½èÆÚ %3 Ìì£©¡£").arg(id).arg(now.addDays(days).toString("yyyy-MM-dd HH:mm")).arg(days));
 }
 LoanResult LoanService::returnLoan(qint64 loanId){
-    QString error;if(loanId<=0)return {false,QString::fromUtf8("è¯·å…ˆé€‰æ‹©å€Ÿé˜…è®°å½•ã€‚"),0};
+    QString error;if(loanId<=0)return {false,QString::fromUtf8("ÇëÏÈÑ¡Ôñ½èÔÄ¼ÇÂ¼¡£"),0};
     if(!m_database.open(&error))return {false,error,0};
-    auto db=m_database.connection();if(!db.transaction())return {false,QString::fromUtf8("æ— æ³•å¼€å§‹å½’è¿˜ï¼Œè¯·é‡è¯•ã€‚"),0};
+    auto db=m_database.connection();if(!db.transaction())return {false,QString::fromUtf8("ÎŞ·¨¿ªÊ¼¹é»¹£¬ÇëÖØÊÔ¡£"),0};
     if(!authorize(error))return fail(error);
-    auto run=[&](QSqlQuery &q,const QString &sql,const QList<QVariant> &v){q.prepare(sql);for(const auto &x:v)q.addBindValue(x);return q.exec();};QSqlQuery q(db);
-    if(!run(q,"SELECT l.copy_id,l.reader_id,c.book_id,r.user_id FROM loans l JOIN book_copies c ON c.id=l.copy_id JOIN readers r ON r.id=l.reader_id WHERE l.id=?",{loanId})||!q.next())return fail(QString::fromUtf8("å€Ÿé˜…è®°å½•ä¸å­˜åœ¨ã€‚"));
+    auto run=[&](QSqlQuery &q,const QString &sql,const QList<QVariant> &v){q.prepare(sql);for(const auto &x:v)q.addBindValue(x);const bool ok=q.exec();if(!ok){const auto detail=q.lastError().text();const auto hint=AppLog::databaseFailure("loan.query",detail);if(q.lastError().nativeErrorCode().contains("1205")||q.lastError().nativeErrorCode().contains("1213")||detail.contains("lock wait",Qt::CaseInsensitive)||detail.contains("deadlock",Qt::CaseInsensitive))m_queryFailure=hint;}return ok;};QSqlQuery q(db);
+    if(!run(q,"SELECT l.copy_id,l.reader_id,c.book_id,r.user_id FROM loans l JOIN book_copies c ON c.id=l.copy_id JOIN readers r ON r.id=l.reader_id WHERE l.id=?",{loanId})||!q.next())return fail(QString::fromUtf8("½èÔÄ¼ÇÂ¼²»´æÔÚ¡£"));
     const auto copyId=q.value(0),readerId=q.value(1),bookId=q.value(2),userId=q.value(3);
-    if(!m_session.isAdmin()&&(readerId.toLongLong()!=m_session.readerId||userId.toLongLong()!=m_session.userId))return fail(QString::fromUtf8("åªèƒ½å½’è¿˜è‡ªå·±çš„å›¾ä¹¦ã€‚"));
+    if(!m_session.isAdmin()&&(readerId.toLongLong()!=m_session.readerId||userId.toLongLong()!=m_session.userId))return fail(QString::fromUtf8("Ö»ÄÜ¹é»¹×Ô¼ºµÄÍ¼Êé¡£"));
     q.finish();
-    for(const auto &lock:QList<QPair<QString,QVariant>>{{"SELECT id FROM books WHERE id=? FOR UPDATE",bookId},{"SELECT id FROM users WHERE id=? FOR UPDATE",userId},{"SELECT id FROM readers WHERE id=? FOR UPDATE",readerId},{"SELECT id FROM book_copies WHERE id=? FOR UPDATE",copyId}}){if(!run(q,lock.first,{lock.second})||!q.next())return fail(QString::fromUtf8("é”å®šå½’è¿˜èµ„æ–™å¤±è´¥ï¼Œè¯·é‡è¯•ã€‚"));
+    for(const auto &lock:QList<QPair<QString,QVariant>>{{"SELECT id FROM books WHERE id=? FOR UPDATE",bookId},{"SELECT id FROM users WHERE id=? FOR UPDATE",userId},{"SELECT id FROM readers WHERE id=? FOR UPDATE",readerId},{"SELECT id FROM book_copies WHERE id=? FOR UPDATE",copyId}}){if(!run(q,lock.first,{lock.second})||!q.next())return fail(QString::fromUtf8("Ëø¶¨¹é»¹×ÊÁÏÊ§°Ü£¬ÇëÖØÊÔ¡£"));
     q.finish();}
-    if(!run(q,"SELECT returned_at,due_at,NOW() FROM loans WHERE id=? FOR UPDATE",{loanId})||!q.next())return fail(QString::fromUtf8("è¯»å–å€Ÿé˜…è®°å½•å¤±è´¥ã€‚"));
-    if(!q.value(0).isNull())return fail(QString::fromUtf8("è¿™æ¡è®°å½•å·²ç»å½’è¿˜ï¼Œè¯·å‹¿é‡å¤åŠç†ã€‚"));
+    if(!run(q,"SELECT returned_at,due_at,NOW() FROM loans WHERE id=? FOR UPDATE",{loanId})||!q.next())return fail(QString::fromUtf8("¶ÁÈ¡½èÔÄ¼ÇÂ¼Ê§°Ü¡£"));
+    if(!q.value(0).isNull())return fail(QString::fromUtf8("ÕâÌõ¼ÇÂ¼ÒÑ¾­¹é»¹£¬ÇëÎğÖØ¸´°ìÀí¡£"));
     const bool overdue=q.value(1).toDateTime()<q.value(2).toDateTime();
     q.finish();
-    if(!run(q,"UPDATE loans SET returned_at=GREATEST(NOW(),borrowed_at) WHERE id=? AND returned_at IS NULL",{loanId})||q.numRowsAffected()!=1)return fail(QString::fromUtf8("å½’è¿˜æœªä¿å­˜ï¼Œè¯·åˆ·æ–°åé‡è¯•ã€‚"));
+    if(!run(q,"UPDATE loans SET returned_at=GREATEST(NOW(),borrowed_at) WHERE id=? AND returned_at IS NULL",{loanId})||q.numRowsAffected()!=1)return fail(QString::fromUtf8("¹é»¹Î´±£´æ£¬ÇëË¢ĞÂºóÖØÊÔ¡£"));
     q.finish();
     if(!CirculationService::syncBookLocked(db,bookId.value<qint64>(),error))return fail(error);
-    return finish(loanId,overdue?QString::fromUtf8("å½’è¿˜æˆåŠŸï¼Œè¶…æœŸè®°å½•å·²ä¿ç•™ã€‚å®ä½“å†Œæ˜¯å¦å¯å€Ÿç”±å…¶åœ¨é¦†çŠ¶æ€å†³å®šã€‚"):QString::fromUtf8("å½’è¿˜æˆåŠŸï¼Œå€Ÿé˜…å†å²å·²ä¿ç•™ï¼Œå¯å€Ÿå†Œæ•°å·²è‡ªåŠ¨æ›´æ–°ã€‚"));
+    return finish(loanId,overdue?QString::fromUtf8("¹é»¹³É¹¦£¬³¬ÆÚ¼ÇÂ¼ÒÑ±£Áô¡£ÊµÌå²áÊÇ·ñ¿É½èÓÉÆäÔÚ¹İ×´Ì¬¾ö¶¨¡£"):QString::fromUtf8("¹é»¹³É¹¦£¬½èÔÄÀúÊ·ÒÑ±£Áô£¬¿É½è²áÊıÒÑ×Ô¶¯¸üĞÂ¡£"));
 }
 
 LoanResult LoanService::pickup(qint64 reservationId,const QString &barcode){
-    if(!m_session.isAdmin())return {false,QString::fromUtf8("é¢„çº¦å–ä¹¦å¿…é¡»ç”±ç®¡ç†å‘˜æ ¸éªŒã€‚"),0};
-    QString error;if(reservationId<=0)return {false,QString::fromUtf8("è¯·é€‰æ‹©æœ‰æ•ˆé¢„çº¦ã€‚"),0};
+    if(!m_session.isAdmin())return {false,QString::fromUtf8("Ô¤Ô¼È¡Êé±ØĞëÓÉ¹ÜÀíÔ±ºËÑé¡£"),0};
+    QString error;if(reservationId<=0)return {false,QString::fromUtf8("ÇëÑ¡ÔñÓĞĞ§Ô¤Ô¼¡£"),0};
     if(!m_database.open(&error))return {false,error,0};
     QSqlQuery q(m_database.connection());q.prepare("SELECT r.reader_no,rs.book_id,c.book_id FROM reservations rs JOIN readers r ON r.id=rs.reader_id JOIN book_copies c ON c.barcode=? WHERE rs.id=?");q.addBindValue(barcode.trimmed());q.addBindValue(reservationId);
-    if(!q.exec()||!q.next()||q.value(1).toLongLong()!=q.value(2).toLongLong())return {false,QString::fromUtf8("æ¡ç ä¸å­˜åœ¨ï¼Œæˆ–ä¸æ˜¯æ‰€é€‰é¢„çº¦å›¾ä¹¦çš„å®ä½“å†Œã€‚"),0};
+    if(!q.exec()||!q.next()||q.value(1).toLongLong()!=q.value(2).toLongLong())return {false,QString::fromUtf8("ÌõÂë²»´æÔÚ£¬»ò²»ÊÇËùÑ¡Ô¤Ô¼Í¼ÊéµÄÊµÌå²á¡£"),0};
     const auto readerNo=q.value(0).toString();
  q.finish();
     return borrow(readerNo,barcode,reservationId);
 }
 
 LoanResult LoanService::selfBorrow(const QString &catalogNo){
-    if(m_session.role!="reader")return {false,QString::fromUtf8("è¯·ç”¨è¯»è€…è´¦å·è‡ªåŠ©å€Ÿé˜…ã€‚"),0};
- QString error;if(!m_database.open(&error))return {false,error,0};QSqlQuery q(m_database.connection());q.prepare("SELECT r.reader_no FROM readers r JOIN users u ON u.id=r.user_id WHERE r.id=? AND r.user_id=? AND u.role='reader' AND u.status='active'");q.addBindValue(m_session.readerId);q.addBindValue(m_session.userId);if(!q.exec()||!q.next())return {false,QString::fromUtf8("è¯»è€…èº«ä»½å¤±æ•ˆã€‚"),0};const auto number=q.value(0).toString();
- q.finish();q.prepare("SELECT c.barcode FROM book_copies c JOIN books b ON b.id=c.book_id WHERE b.catalog_no=? AND b.status='active' AND c.status='circulating' AND NOT EXISTS(SELECT 1 FROM loans l WHERE l.copy_id=c.id AND l.returned_at IS NULL) ORDER BY c.id LIMIT 1");q.addBindValue(catalogNo);if(!q.exec()||!q.next())return {false,QString::fromUtf8("æš‚æ— å¯å€Ÿå®ä½“å†Œï¼Œå¯æäº¤é¢„çº¦ã€‚"),0};const auto barcode=q.value(0).toString();
+    if(m_session.role!="reader")return {false,QString::fromUtf8("ÇëÓÃ¶ÁÕßÕËºÅ×ÔÖú½èÔÄ¡£"),0};
+ QString error;if(!m_database.open(&error))return {false,error,0};QSqlQuery q(m_database.connection());q.prepare("SELECT r.reader_no FROM readers r JOIN users u ON u.id=r.user_id WHERE r.id=? AND r.user_id=? AND u.role='reader' AND u.status='active'");q.addBindValue(m_session.readerId);q.addBindValue(m_session.userId);if(!q.exec()||!q.next())return {false,QString::fromUtf8("¶ÁÕßÉí·İÊ§Ğ§¡£"),0};const auto number=q.value(0).toString();
+ q.finish();q.prepare("SELECT c.barcode FROM book_copies c JOIN books b ON b.id=c.book_id WHERE b.catalog_no=? AND b.status='active' AND c.status='circulating' AND NOT EXISTS(SELECT 1 FROM loans l WHERE l.copy_id=c.id AND l.returned_at IS NULL) ORDER BY c.id LIMIT 1");q.addBindValue(catalogNo);if(!q.exec()||!q.next())return {false,QString::fromUtf8("ÔİÎŞ¿É½èÊµÌå²á£¬¿ÉÌá½»Ô¤Ô¼¡£"),0};const auto barcode=q.value(0).toString();
  q.finish();return borrow(number,barcode);
 }

@@ -1,0 +1,122 @@
+PASS isolated demo users authenticate
+PASS capture login theme
+PASS homepage and sidebar widgets exist
+PASS homepage metrics load asynchronously
+PASS login opens business overview homepage
+PASS capture responsive home screenshot
+PASS capture responsive home screenshot
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS home navigation returns to overview
+PASS global search navigates to existing catalog
+PASS global search forwards keyword
+PASS capture original table dark theme
+PASS existing service dialog opens and closes after background read
+PASS homepage and sidebar widgets exist
+PASS homepage metrics load asynchronously
+PASS login opens business overview homepage
+PASS capture responsive home screenshot
+PASS capture responsive home screenshot
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS home navigation returns to overview
+PASS global search navigates to existing catalog
+PASS global search forwards keyword
+PASS capture original table dark theme
+PASS existing service dialog opens and closes after background read
+PASS homepage and sidebar widgets exist
+PASS homepage metrics load asynchronously
+PASS login opens business overview homepage
+PASS capture responsive home screenshot
+PASS capture responsive home screenshot
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS sidebar page loads after leaving homepage
+PASS sidebar shows original business page
+PASS business page retains expected table columns
+PASS home navigation returns to overview
+PASS global search navigates to existing catalog
+PASS global search forwards keyword
+PASS capture original table dark theme
+Dashboard UI checks: 121 passed, 0 failed

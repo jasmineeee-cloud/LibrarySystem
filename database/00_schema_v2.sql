@@ -189,3 +189,29 @@ CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `v_reader_summary` AS selec
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `v_reservation_queue` AS select `rs`.`id` AS `reservation_id`,`r`.`reader_no` AS `reader_no`,`r`.`name` AS `reader_name`,`b`.`title` AS `title`,`rs`.`status` AS `status`,`rs`.`reserved_at` AS `reserved_at`,`rs`.`pickup_deadline` AS `pickup_deadline`,row_number() OVER (PARTITION BY `rs`.`book_id` ORDER BY `rs`.`reserved_at`,`rs`.`id` )  AS `queue_position` from ((`reservations` `rs` join `readers` `r` on((`r`.`id` = `rs`.`reader_id`))) join `books` `b` on((`b`.`id` = `rs`.`book_id`))) where (`rs`.`status` in ('waiting','notified'));
 
 SET FOREIGN_KEY_CHECKS=1;
+
+CREATE TABLE audit_log(id BIGINT PRIMARY KEY AUTO_INCREMENT,actor_id BIGINT NOT NULL,action VARCHAR(64) NOT NULL,object_ref VARCHAR(64) NOT NULL,outcome VARCHAR(16) NOT NULL DEFAULT 'success',created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX idx_audit_time(created_at,id),INDEX idx_audit_actor(actor_id,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Optional additive module. Select the existing database before executing.
+-- This script does not reinitialize the business schema.
+CREATE TABLE IF NOT EXISTS reading_settings (
+ reader_id BIGINT NOT NULL PRIMARY KEY,
+ keywords VARCHAR(500) NOT NULL DEFAULT '',
+ FOREIGN KEY (reader_id) REFERENCES readers(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS reading_categories (
+ reader_id BIGINT NOT NULL,
+ category_id INT NOT NULL,
+ PRIMARY KEY(reader_id,category_id),
+ FOREIGN KEY (reader_id) REFERENCES readers(id),
+ FOREIGN KEY (category_id) REFERENCES book_categories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS reading_feedback (
+ reader_id BIGINT NOT NULL,
+ book_id BIGINT NOT NULL,
+ verdict ENUM('interested','hidden') NOT NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(reader_id,book_id),
+ FOREIGN KEY (reader_id) REFERENCES readers(id),
+ FOREIGN KEY (book_id) REFERENCES books(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

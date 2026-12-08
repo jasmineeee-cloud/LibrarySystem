@@ -1,0 +1,78 @@
+{
+    "active_copy_existing_unique_index": {
+        "max_us": 307,
+        "mean_us": 232.1,
+        "median_us": 217,
+        "samples": 20,
+        "success": true
+    },
+    "active_copy_lookup_after": {
+        "max_us": 438,
+        "mean_us": 324.2,
+        "median_us": 297,
+        "samples": 20,
+        "success": true
+    },
+    "active_copy_lookup_before": {
+        "max_us": 449,
+        "mean_us": 316.1,
+        "median_us": 301,
+        "samples": 20,
+        "success": true
+    },
+    "architecture": "x86_64",
+    "books_added": 10000,
+    "catalog_keyword_search": {
+        "max_us": 300070,
+        "mean_us": 278648.3,
+        "median_us": 277947,
+        "samples": 20,
+        "success": true
+    },
+    "catalog_page_10000_books": {
+        "max_us": 286835,
+        "mean_us": 253088.65,
+        "median_us": 247470,
+        "samples": 20,
+        "success": true
+    },
+    "database_engine": "MySQL 8.0.18, local isolated instance",
+    "history_rows_added": 20000,
+    "index_speedup": 0.9750154225786553,
+    "loan_history_20000_rows": {
+        "max_us": 125175,
+        "mean_us": 118613,
+        "median_us": 118503,
+        "samples": 20,
+        "success": true
+    },
+    "logical_processors": 32,
+    "os": "Windows 11 Version 26H2",
+    "plan_after": [
+        {
+            "key": "idx_loans_copy_returned",
+            "possible_keys": "idx_loans_returned_due,copy_id,idx_loans_copy_returned",
+            "rows": "1",
+            "table": "loans"
+        }
+    ],
+    "plan_before": [
+        {
+            "key": "idx_loans_returned_due",
+            "possible_keys": "idx_loans_returned_due,copy_id",
+            "rows": "5",
+            "table": "loans"
+        }
+    ],
+    "qt": "6.12.0",
+    "statistics_overview": {
+        "max_us": 166353,
+        "mean_us": 146323.3,
+        "median_us": 143576,
+        "samples": 20,
+        "success": true
+    },
+    "timestamp_utc": "2026-11-30T12:58:44Z",
+    "timing": "warm sequential queries, not a production SLA",
+    "warmup_per_query": 1
+}

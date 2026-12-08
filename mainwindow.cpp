@@ -1,3 +1,7 @@
+#include "auditui.h"
+#include "readingdiscovery.h"
+#include "demanddialog.h"
+#include "asyncquery.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QHeaderView>
@@ -18,13 +22,47 @@
 #include <QDateEdit>
 #include <QComboBox>
 #include <QSignalBlocker>
+#include <QPlainTextEdit>
+#include <QVBoxLayout>
+#include "backupdialog.h"
 
 MainWindow::MainWindow(const Session &session,QWidget *parent) : QMainWindow(parent),ui(new Ui::MainWindow),m_session(session),m_data(session),m_books(session),m_readers(session) {
     ui->setupUi(this);
-    auto *passwordButton=new QPushButton(QString::fromUtf8("ä¿®æ”¹å¯†ç "));passwordButton->setObjectName("changePasswordButton");ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),passwordButton);passwordButton->setVisible(!session.isGuest());connect(passwordButton,&QPushButton::clicked,this,&MainWindow::changePassword);
-    setWindowTitle(QString::fromUtf8("æ ¡å›­å›¾ä¹¦é¦† Â· ")+(session.isGuest()?QString::fromUtf8("æ¸¸å®¢æµè§ˆ"):session.isAdmin()?QString::fromUtf8("ç®¡ç†å‘˜å·¥ä½œå°"):QString::fromUtf8("è¯»è€…ä¸­å¿ƒ")));
-    ui->roleLabel->setText(session.isGuest()?QString::fromUtf8("æ¸¸å®¢æµè§ˆ"):session.isAdmin()?QString::fromUtf8("ç®¡ç†å‘˜å·¥ä½œå°"):QString::fromUtf8("è¯»è€…ä¸­å¿ƒ"));
-    ui->welcomeLabel->setText(QString::fromUtf8("æ¬¢è¿Žï¼Œ%1  Â·  %2").arg(session.displayName,session.username));
+    m_queries=new AsyncQuery(this);
+    if(session.isAdmin()||session.role=="reader"){
+        auto *supply=new QPushButton(session.isAdmin()?"¹Ý²Ø¹©Ðè":"Ô¤Ô¼ÖúÊÖ",this);supply->setObjectName("supplyDeskButton");
+        ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),supply);
+        connect(supply,&QPushButton::clicked,this,[this](){
+            QString code;if(m_tableResource=="catalog"&&ui->table->currentRow()>=0&&ui->table->item(ui->table->currentRow(),0))code=ui->table->item(ui->table->currentRow(),0)->text();
+            SupplyDesk::show(m_session,this,code,[this](const QString &selected){
+                ui->navigation->setCurrentRow(0);ui->searchEdit->setText(selected);
+                auto *clear=findChild<QPushButton*>("clearAdvancedButton");if(clear&&m_revision->advancedActive())clear->click();ui->searchButton->click();
+            });
+        });
+    }
+
+    if(session.isAdmin()||session.role=="reader"){
+        auto *discovery=new QPushButton("ÔÄ¶Á·¢ÏÖ",this);discovery->setObjectName("readingDiscoveryButton");
+        ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),discovery);
+        connect(discovery,&QPushButton::clicked,this,[this](){ReadingDiscovery::show(m_session,this,[this](const QString &code){
+            ui->navigation->setCurrentRow(0);ui->searchEdit->setText(code);
+            auto *clear=findChild<QPushButton*>("clearAdvancedButton");if(clear&&m_revision->advancedActive())clear->click();
+            ui->searchButton->click();
+        });});
+    }
+    if(session.isAdmin()){auto *audit=new QPushButton("²Ù×÷Éó¼Æ",this);audit->setObjectName("auditLogButton");ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),audit);connect(audit,&QPushButton::clicked,this,[this](){AuditUi::show(m_session,this);});}
+    m_export=new QPushButton("µ¼³öÓë´òÓ¡",this);m_export->setObjectName("exportReportButton");
+    ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),m_export);
+    connect(m_export,&QPushButton::clicked,this,&MainWindow::exportReport);
+    if(session.isAdmin()){
+        auto *backup=new QPushButton("±¸·ÝÓë»Ö¸´",this);backup->setObjectName("backupRestoreButton");
+        ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),backup);
+        connect(backup,&QPushButton::clicked,this,[this](){BackupDialog dialog(m_session,this);dialog.exec();});
+    }
+    auto *passwordButton=new QPushButton(QString::fromUtf8("ÐÞ¸ÄÃÜÂë"));passwordButton->setObjectName("changePasswordButton");ui->headerLayout->insertWidget(ui->headerLayout->indexOf(ui->logoutButton),passwordButton);passwordButton->setVisible(!session.isGuest());connect(passwordButton,&QPushButton::clicked,this,&MainWindow::changePassword);
+    setWindowTitle(QString::fromUtf8("Ð£Ô°Í¼Êé¹Ý ¡¤ ")+(session.isGuest()?QString::fromUtf8("ÓÎ¿Íä¯ÀÀ"):session.isAdmin()?QString::fromUtf8("¹ÜÀíÔ±¹¤×÷Ì¨"):QString::fromUtf8("¶ÁÕßÖÐÐÄ")));
+    ui->roleLabel->setText(session.isGuest()?QString::fromUtf8("ÓÎ¿Íä¯ÀÀ"):session.isAdmin()?QString::fromUtf8("¹ÜÀíÔ±¹¤×÷Ì¨"):QString::fromUtf8("¶ÁÕßÖÐÐÄ"));
+    ui->welcomeLabel->setText(QString::fromUtf8("»¶Ó­£¬%1  ¡¤  %2").arg(session.displayName,session.username));
     ui->table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     ui->table->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -32,61 +70,89 @@ MainWindow::MainWindow(const Session &session,QWidget *parent) : QMainWindow(par
     ui->table->verticalHeader()->hide();
     ui->table->horizontalHeader()->setStretchLastSection(true);
     m_actions=new QWidget;m_actions->setObjectName("bookActions");auto *actions=new QHBoxLayout(m_actions);actions->setContentsMargins(0,0,0,0);actions->setSpacing(8);
-    auto *newBookButton=new QPushButton(QString::fromUtf8("æ–°å¢žå›¾ä¹¦"));newBookButton->setObjectName("newBookButton");
-    m_edit=new QPushButton(QString::fromUtf8("ä¿®æ”¹èµ„æ–™"));m_edit->setObjectName("editBookButton");m_copies=new QPushButton(QString::fromUtf8("å®žä½“å†Œç®¡ç†"));m_copies->setObjectName("manageCopiesButton");m_withdraw=new QPushButton(QString::fromUtf8("æ³¨é”€å›¾ä¹¦"));m_withdraw->setObjectName("withdrawBookButton");
-    m_archived=new QCheckBox(QString::fromUtf8("æ˜¾ç¤ºå·²æ³¨é”€å›¾ä¹¦"));m_archived->setObjectName("includeWithdrawnCheck");
+    auto *newBookButton=new QPushButton(QString::fromUtf8("ÐÂÔöÍ¼Êé"));newBookButton->setObjectName("newBookButton");
+    m_edit=new QPushButton(QString::fromUtf8("ÐÞ¸Ä×ÊÁÏ"));m_edit->setObjectName("editBookButton");m_copies=new QPushButton(QString::fromUtf8("ÊµÌå²á¹ÜÀí"));m_copies->setObjectName("manageCopiesButton");m_withdraw=new QPushButton(QString::fromUtf8("×¢ÏúÍ¼Êé"));m_withdraw->setObjectName("withdrawBookButton");
+    m_archived=new QCheckBox(QString::fromUtf8("ÏÔÊ¾ÒÑ×¢ÏúÍ¼Êé"));m_archived->setObjectName("includeWithdrawnCheck");
     actions->addWidget(newBookButton);actions->addWidget(m_edit);actions->addWidget(m_copies);actions->addWidget(m_withdraw);actions->addStretch();actions->addWidget(m_archived);ui->contentLayout->insertWidget(4,m_actions);
     connect(newBookButton,&QPushButton::clicked,this,[this](){editBook(true);});connect(m_edit,&QPushButton::clicked,this,[this](){editBook(false);});connect(m_copies,&QPushButton::clicked,this,&MainWindow::manageCopies);connect(m_withdraw,&QPushButton::clicked,this,&MainWindow::withdrawBook);connect(m_archived,&QCheckBox::toggled,this,[this](){reload();});connect(ui->table,&QTableWidget::itemSelectionChanged,this,&MainWindow::updateActions);
     m_readerActions=new QWidget;m_readerActions->setObjectName("readerActions");auto *readerActions=new QHBoxLayout(m_readerActions);readerActions->setContentsMargins(0,0,0,0);readerActions->setSpacing(7);
-    auto *newReader=new QPushButton(QString::fromUtf8("æ–°å¢žè¯»è€…"));newReader->setObjectName("newReaderButton");m_readerEdit=new QPushButton(QString::fromUtf8("ä¿®æ”¹èµ„æ–™"));m_readerEdit->setObjectName("editReaderButton");m_readerPause=new QPushButton(QString::fromUtf8("æš‚åœå€Ÿé˜…"));m_readerPause->setObjectName("pauseReaderButton");m_readerResume=new QPushButton(QString::fromUtf8("æ¢å¤èµ„æ ¼"));m_readerResume->setObjectName("resumeReaderButton");m_readerClose=new QPushButton(QString::fromUtf8("æ³¨é”€è¯»è€…"));m_readerClose->setObjectName("closeReaderButton");m_closedReaders=new QCheckBox(QString::fromUtf8("æ˜¾ç¤ºå·²æ³¨é”€è¯»è€…"));m_closedReaders->setObjectName("includeClosedReadersCheck");
+    auto *newReader=new QPushButton(QString::fromUtf8("ÐÂÔö¶ÁÕß"));newReader->setObjectName("newReaderButton");m_readerEdit=new QPushButton(QString::fromUtf8("ÐÞ¸Ä×ÊÁÏ"));m_readerEdit->setObjectName("editReaderButton");m_readerPause=new QPushButton(QString::fromUtf8("ÔÝÍ£½èÔÄ"));m_readerPause->setObjectName("pauseReaderButton");m_readerResume=new QPushButton(QString::fromUtf8("»Ö¸´×Ê¸ñ"));m_readerResume->setObjectName("resumeReaderButton");m_readerClose=new QPushButton(QString::fromUtf8("×¢Ïú¶ÁÕß"));m_readerClose->setObjectName("closeReaderButton");m_closedReaders=new QCheckBox(QString::fromUtf8("ÏÔÊ¾ÒÑ×¢Ïú¶ÁÕß"));m_closedReaders->setObjectName("includeClosedReadersCheck");
     readerActions->addWidget(newReader);readerActions->addWidget(m_readerEdit);readerActions->addWidget(m_readerPause);readerActions->addWidget(m_readerResume);readerActions->addWidget(m_readerClose);readerActions->addStretch();readerActions->addWidget(m_closedReaders);ui->contentLayout->insertWidget(5,m_readerActions);
     connect(newReader,&QPushButton::clicked,this,[this](){editReader(true);});connect(m_readerEdit,&QPushButton::clicked,this,[this](){editReader(false);});connect(m_readerPause,&QPushButton::clicked,this,[this](){changeReaderState(true);});connect(m_readerResume,&QPushButton::clicked,this,[this](){changeReaderState(false);});connect(m_readerClose,&QPushButton::clicked,this,&MainWindow::closeReader);connect(m_closedReaders,&QCheckBox::toggled,this,[this](){reload();});
     m_loanActions=new QWidget;m_loanActions->setObjectName("loanActions");auto *loanActions=new QHBoxLayout(m_loanActions);loanActions->setContentsMargins(0,0,0,0);
-    auto *borrow=new QPushButton(QString::fromUtf8("åŠžç†å€Ÿä¹¦"));borrow->setObjectName("borrowBookButton");m_return=new QPushButton(QString::fromUtf8("å½’è¿˜é€‰ä¸­å›¾ä¹¦"));m_return->setObjectName("returnBookButton");loanActions->addWidget(borrow);loanActions->addWidget(m_return);loanActions->addStretch();ui->contentLayout->insertWidget(6,m_loanActions);
+    auto *borrow=new QPushButton(QString::fromUtf8("°ìÀí½èÊé"));borrow->setObjectName("borrowBookButton");m_return=new QPushButton(QString::fromUtf8("¹é»¹Ñ¡ÖÐÍ¼Êé"));m_return->setObjectName("returnBookButton");loanActions->addWidget(borrow);loanActions->addWidget(m_return);loanActions->addStretch();ui->contentLayout->insertWidget(6,m_loanActions);
     connect(borrow,&QPushButton::clicked,this,&MainWindow::borrowBook);connect(m_return,&QPushButton::clicked,this,&MainWindow::returnBook);
-    m_reserveActions=new QWidget;auto *reserveLayout=new QHBoxLayout(m_reserveActions);reserveLayout->setContentsMargins(0,0,0,0);m_reserve=new QPushButton(QString::fromUtf8("é¢„çº¦é€‰ä¸­å›¾ä¹¦"));m_reserve->setObjectName("reserveBookButton");reserveLayout->addWidget(m_reserve);reserveLayout->addStretch();ui->contentLayout->insertWidget(7,m_reserveActions);
-    m_renewActions=new QWidget;auto *renewLayout=new QHBoxLayout(m_renewActions);renewLayout->setContentsMargins(0,0,0,0);m_renew=new QPushButton(QString::fromUtf8("ç»­å€Ÿé€‰ä¸­å›¾ä¹¦"));m_renew->setObjectName("renewBookButton");renewLayout->addWidget(m_renew);renewLayout->addStretch();ui->contentLayout->insertWidget(8,m_renewActions);
-    m_reservationActions=new QWidget;auto *reservationLayout=new QHBoxLayout(m_reservationActions);reservationLayout->setContentsMargins(0,0,0,0);m_cancelReservation=new QPushButton(QString::fromUtf8("å–æ¶ˆé€‰ä¸­é¢„çº¦"));m_cancelReservation->setObjectName("cancelReservationButton");m_pickup=new QPushButton(QString::fromUtf8("é¢„çº¦å–ä¹¦"));m_pickup->setObjectName("pickupReservationButton");reservationLayout->addWidget(m_cancelReservation);reservationLayout->addWidget(m_pickup);reservationLayout->addStretch();ui->contentLayout->insertWidget(9,m_reservationActions);
+    m_reserveActions=new QWidget;auto *reserveLayout=new QHBoxLayout(m_reserveActions);reserveLayout->setContentsMargins(0,0,0,0);m_reserve=new QPushButton(QString::fromUtf8("Ô¤Ô¼Ñ¡ÖÐÍ¼Êé"));m_reserve->setObjectName("reserveBookButton");reserveLayout->addWidget(m_reserve);reserveLayout->addStretch();ui->contentLayout->insertWidget(7,m_reserveActions);
+    m_renewActions=new QWidget;auto *renewLayout=new QHBoxLayout(m_renewActions);renewLayout->setContentsMargins(0,0,0,0);m_renew=new QPushButton(QString::fromUtf8("Ðø½èÑ¡ÖÐÍ¼Êé"));m_renew->setObjectName("renewBookButton");renewLayout->addWidget(m_renew);renewLayout->addStretch();ui->contentLayout->insertWidget(8,m_renewActions);
+    m_reservationActions=new QWidget;auto *reservationLayout=new QHBoxLayout(m_reservationActions);reservationLayout->setContentsMargins(0,0,0,0);m_cancelReservation=new QPushButton(QString::fromUtf8("È¡ÏûÑ¡ÖÐÔ¤Ô¼"));m_cancelReservation->setObjectName("cancelReservationButton");m_pickup=new QPushButton(QString::fromUtf8("Ô¤Ô¼È¡Êé"));m_pickup->setObjectName("pickupReservationButton");reservationLayout->addWidget(m_cancelReservation);reservationLayout->addWidget(m_pickup);reservationLayout->addStretch();ui->contentLayout->insertWidget(9,m_reservationActions);
     connect(m_reserve,&QPushButton::clicked,this,&MainWindow::reserveBook);connect(m_renew,&QPushButton::clicked,this,&MainWindow::renewBook);connect(m_cancelReservation,&QPushButton::clicked,this,&MainWindow::cancelReservation);connect(m_pickup,&QPushButton::clicked,this,&MainWindow::pickupReservation);
 
     m_reportPanel=new QWidget;m_reportPanel->setObjectName("reportFilters");auto *reportLayout=new QGridLayout(m_reportPanel);reportLayout->setContentsMargins(0,0,0,0);reportLayout->setSpacing(8);
-    m_reportReaderLabel=new QLabel(QString::fromUtf8("è¯»è€…"));m_reportReader=new QLineEdit;m_reportReader->setObjectName("reportReaderEdit");m_reportReader->setPlaceholderText(QString::fromUtf8("è¯»è€…ç¼–å·ã€å§“åæˆ–ç™»å½•è´¦å·"));m_reportReader->setMaxLength(150);
-    m_reportBookLabel=new QLabel(QString::fromUtf8("å›¾ä¹¦"));m_reportBook=new QLineEdit;m_reportBook->setObjectName("reportBookEdit");m_reportBook->setPlaceholderText(QString::fromUtf8("å›¾ä¹¦ç¼–å·ã€ä¹¦åã€ä½œè€…æˆ–å†Œæ¡ç "));m_reportBook->setMaxLength(255);
+    m_reportReaderLabel=new QLabel(QString::fromUtf8("¶ÁÕß"));m_reportReader=new QLineEdit;m_reportReader->setObjectName("reportReaderEdit");m_reportReader->setPlaceholderText(QString::fromUtf8("¶ÁÕß±àºÅ¡¢ÐÕÃû»òµÇÂ¼ÕËºÅ"));m_reportReader->setMaxLength(150);
+    m_reportBookLabel=new QLabel(QString::fromUtf8("Í¼Êé"));m_reportBook=new QLineEdit;m_reportBook->setObjectName("reportBookEdit");m_reportBook->setPlaceholderText(QString::fromUtf8("Í¼Êé±àºÅ¡¢ÊéÃû¡¢×÷Õß»ò²áÌõÂë"));m_reportBook->setMaxLength(255);
     reportLayout->addWidget(m_reportReaderLabel,0,0);reportLayout->addWidget(m_reportReader,0,1,1,2);reportLayout->addWidget(m_reportBookLabel,0,3);reportLayout->addWidget(m_reportBook,0,4,1,2);
-    m_reportDates=new QCheckBox(QString::fromUtf8("é™å®šæ—¥æœŸ"));m_reportDates->setObjectName("reportDateCheck");m_reportFrom=new QDateEdit;m_reportFrom->setObjectName("reportFromDate");m_reportTo=new QDateEdit;m_reportTo->setObjectName("reportToDate");
+    m_reportDates=new QCheckBox(QString::fromUtf8("ÏÞ¶¨ÈÕÆÚ"));m_reportDates->setObjectName("reportDateCheck");m_reportFrom=new QDateEdit;m_reportFrom->setObjectName("reportFromDate");m_reportTo=new QDateEdit;m_reportTo->setObjectName("reportToDate");
     for(auto *date:{m_reportFrom,m_reportTo}){date->setCalendarPopup(true);date->setDisplayFormat("yyyy-MM-dd");date->setDateRange(QDate(1900,1,1),QDate(9998,12,31));}
-    m_reportFrom->setToolTip(QString::fromUtf8("å¼€å§‹æ—¥æœŸï¼ŒåŒ…å«å½“å¤©"));m_reportTo->setToolTip(QString::fromUtf8("ç»“æŸæ—¥æœŸï¼ŒåŒ…å«å½“å¤©"));
-    m_reportStatusLabel=new QLabel(QString::fromUtf8("çŠ¶æ€"));m_reportStatus=new QComboBox;m_reportStatus->setObjectName("reportStatusCombo");
-    reportLayout->addWidget(m_reportDates,1,0);reportLayout->addWidget(m_reportFrom,1,1);reportLayout->addWidget(new QLabel(QString::fromUtf8("è‡³")),1,2);reportLayout->addWidget(m_reportTo,1,3);reportLayout->addWidget(m_reportStatusLabel,1,4);reportLayout->addWidget(m_reportStatus,1,5);
-    m_statisticsLabel=new QLabel(QString::fromUtf8("ç»Ÿè®¡å†…å®¹"));m_statisticsKind=new QComboBox;m_statisticsKind->setObjectName("statisticsKindCombo");m_statisticsKind->addItem(QString::fromUtf8("é¦†è—ä¸Žä¸šåŠ¡æ€»è§ˆ"),"stats_overview");m_statisticsKind->addItem(QString::fromUtf8("çƒ­é—¨å›¾ä¹¦ TOP 10"),"stats_popular");m_statisticsKind->addItem(QString::fromUtf8("æœˆåº¦å€Ÿè¿˜ç»Ÿè®¡"),"stats_monthly");m_statisticsKind->addItem(QString::fromUtf8("åˆ†ç±»é¦†è—ç»Ÿè®¡"),"stats_category");
-    auto *apply=new QPushButton(QString::fromUtf8("æŸ¥è¯¢"));apply->setObjectName("applyReportButton");auto *reset=new QPushButton(QString::fromUtf8("é‡ç½®"));reset->setObjectName("resetReportButton");reportLayout->addWidget(m_statisticsLabel,2,0);reportLayout->addWidget(m_statisticsKind,2,1,1,3);reportLayout->addWidget(apply,2,4);reportLayout->addWidget(reset,2,5);ui->contentLayout->insertWidget(10,m_reportPanel);
+    m_reportFrom->setToolTip(QString::fromUtf8("¿ªÊ¼ÈÕÆÚ£¬°üº¬µ±Ìì"));m_reportTo->setToolTip(QString::fromUtf8("½áÊøÈÕÆÚ£¬°üº¬µ±Ìì"));
+    m_reportStatusLabel=new QLabel(QString::fromUtf8("×´Ì¬"));m_reportStatus=new QComboBox;m_reportStatus->setObjectName("reportStatusCombo");
+    reportLayout->addWidget(m_reportDates,1,0);reportLayout->addWidget(m_reportFrom,1,1);reportLayout->addWidget(new QLabel(QString::fromUtf8("ÖÁ")),1,2);reportLayout->addWidget(m_reportTo,1,3);reportLayout->addWidget(m_reportStatusLabel,1,4);reportLayout->addWidget(m_reportStatus,1,5);
+    m_statisticsLabel=new QLabel(QString::fromUtf8("Í³¼ÆÄÚÈÝ"));m_statisticsKind=new QComboBox;m_statisticsKind->setObjectName("statisticsKindCombo");m_statisticsKind->addItem(QString::fromUtf8("¹Ý²ØÓëÒµÎñ×ÜÀÀ"),"stats_overview");m_statisticsKind->addItem(QString::fromUtf8("ÈÈÃÅÍ¼Êé TOP 10"),"stats_popular");m_statisticsKind->addItem(QString::fromUtf8("ÔÂ¶È½è»¹Í³¼Æ"),"stats_monthly");m_statisticsKind->addItem(QString::fromUtf8("·ÖÀà¹Ý²ØÍ³¼Æ"),"stats_category");
+    auto *apply=new QPushButton(QString::fromUtf8("²éÑ¯"));apply->setObjectName("applyReportButton");auto *reset=new QPushButton(QString::fromUtf8("ÖØÖÃ"));reset->setObjectName("resetReportButton");reportLayout->addWidget(m_statisticsLabel,2,0);reportLayout->addWidget(m_statisticsKind,2,1,1,3);reportLayout->addWidget(apply,2,4);reportLayout->addWidget(reset,2,5);ui->contentLayout->insertWidget(10,m_reportPanel);
     connect(apply,&QPushButton::clicked,this,&MainWindow::reload);connect(reset,&QPushButton::clicked,this,[this](){configureReports();reload();});connect(m_reportReader,&QLineEdit::returnPressed,this,&MainWindow::reload);connect(m_reportBook,&QLineEdit::returnPressed,this,&MainWindow::reload);connect(m_reportDates,&QCheckBox::toggled,this,[this](){updateReportDates();});connect(m_statisticsKind,&QComboBox::currentIndexChanged,this,[this](){updateReportDates();reload();});
-    m_categoryActions=new QWidget;m_categoryActions->setObjectName("categoryActions");auto *categoryLayout=new QHBoxLayout(m_categoryActions);categoryLayout->setContentsMargins(0,0,0,0);auto *createCategory=new QPushButton(QString::fromUtf8("æ–°å¢žåˆ†ç±»"));createCategory->setObjectName("newCategoryButton");m_categoryEdit=new QPushButton(QString::fromUtf8("ä¿®æ”¹åˆ†ç±»"));m_categoryEdit->setObjectName("editCategoryButton");m_categoryDelete=new QPushButton(QString::fromUtf8("åˆ é™¤æœªä½¿ç”¨åˆ†ç±»"));m_categoryDelete->setObjectName("deleteCategoryButton");categoryLayout->addWidget(createCategory);categoryLayout->addWidget(m_categoryEdit);categoryLayout->addWidget(m_categoryDelete);categoryLayout->addStretch();ui->contentLayout->insertWidget(11,m_categoryActions);connect(createCategory,&QPushButton::clicked,this,[this](){editCategory(true);});connect(m_categoryEdit,&QPushButton::clicked,this,[this](){editCategory(false);});connect(m_categoryDelete,&QPushButton::clicked,this,&MainWindow::deleteCategory);
+    m_categoryActions=new QWidget;m_categoryActions->setObjectName("categoryActions");auto *categoryLayout=new QHBoxLayout(m_categoryActions);categoryLayout->setContentsMargins(0,0,0,0);auto *createCategory=new QPushButton(QString::fromUtf8("ÐÂÔö·ÖÀà"));createCategory->setObjectName("newCategoryButton");m_categoryEdit=new QPushButton(QString::fromUtf8("ÐÞ¸Ä·ÖÀà"));m_categoryEdit->setObjectName("editCategoryButton");m_categoryDelete=new QPushButton(QString::fromUtf8("É¾³ýÎ´Ê¹ÓÃ·ÖÀà"));m_categoryDelete->setObjectName("deleteCategoryButton");categoryLayout->addWidget(createCategory);categoryLayout->addWidget(m_categoryEdit);categoryLayout->addWidget(m_categoryDelete);categoryLayout->addStretch();ui->contentLayout->insertWidget(11,m_categoryActions);connect(createCategory,&QPushButton::clicked,this,[this](){editCategory(true);});connect(m_categoryEdit,&QPushButton::clicked,this,[this](){editCategory(false);});connect(m_categoryDelete,&QPushButton::clicked,this,&MainWindow::deleteCategory);
     auto add=[&](const QString &title,const QString &key){auto *item=new QListWidgetItem(title,ui->navigation);item->setData(Qt::UserRole,key);};
-    add(QString::fromUtf8("å›¾ä¹¦ç›®å½•"),"catalog");
+    add(QString::fromUtf8("Í¼ÊéÄ¿Â¼"),"catalog");
     if(session.isAdmin()) {
-        add(QString::fromUtf8("è¯»è€…ä¿¡æ¯"),"readers");add(QString::fromUtf8("å½“å‰å€Ÿé˜…"),"loans");add(QString::fromUtf8("é¢„çº¦é˜Ÿåˆ—"),"reservations");add(QString::fromUtf8("åº”ç”¨è´¦å·"),"accounts");
+        add(QString::fromUtf8("¶ÁÕßÐÅÏ¢"),"readers");add(QString::fromUtf8("µ±Ç°½èÔÄ"),"loans");add(QString::fromUtf8("Ô¤Ô¼¶ÓÁÐ"),"reservations");add(QString::fromUtf8("Ó¦ÓÃÕËºÅ"),"accounts");
     }else if(!session.isGuest()) {
-        add(QString::fromUtf8("æˆ‘çš„å€Ÿé˜…"),"myloans");add(QString::fromUtf8("æˆ‘çš„é¢„çº¦"),"myreservations");add(QString::fromUtf8("æˆ‘çš„èµ„æ–™"),"profile");
+        add(QString::fromUtf8("ÎÒµÄ½èÔÄ"),"myloans");add(QString::fromUtf8("ÎÒµÄÔ¤Ô¼"),"myreservations");add(QString::fromUtf8("ÎÒµÄ×ÊÁÏ"),"profile");
     }
-    add(QString::fromUtf8("å€Ÿé˜…è§„åˆ™"),"rules");
-    if(session.isAdmin()){add(QString::fromUtf8("å€Ÿé˜…åŽ†å²"),"loanhistory");add(QString::fromUtf8("è¶…æœŸæœªè¿˜"),"overdue");add(QString::fromUtf8("é¢„çº¦åŽ†å²"),"reservationhistory");add(QString::fromUtf8("æ•°æ®ç»Ÿè®¡"),"statistics");add(QString::fromUtf8("å›¾ä¹¦åˆ†ç±»"),"categories");}
+    add(QString::fromUtf8("½èÔÄ¹æÔò"),"rules");
+    if(session.isAdmin()){add(QString::fromUtf8("½èÔÄÀúÊ·"),"loanhistory");add(QString::fromUtf8("³¬ÆÚÎ´»¹"),"overdue");add(QString::fromUtf8("Ô¤Ô¼ÀúÊ·"),"reservationhistory");add(QString::fromUtf8("Êý¾ÝÍ³¼Æ"),"statistics");add(QString::fromUtf8("Í¼Êé·ÖÀà"),"categories");}
     m_revision=new RevisionUi(this,session,ui->navigation,ui->table,ui->contentLayout,ui->headerLayout,[this](){reload();});
-    connect(ui->navigation,&QListWidget::currentRowChanged,this,[this](){ui->searchEdit->clear();configureReports();reload();});
+    connect(ui->navigation,&QListWidget::currentRowChanged,this,[this](int row){if(row<0)return;m_isHome=false;ui->searchEdit->clear();configureReports();reload();});
     connect(ui->refreshButton,&QPushButton::clicked,this,&MainWindow::reload);
     connect(ui->searchButton,&QPushButton::clicked,this,&MainWindow::reload);
     connect(ui->searchEdit,&QLineEdit::returnPressed,this,&MainWindow::reload);
     connect(ui->logoutButton,&QPushButton::clicked,this,&MainWindow::logoutRequested);
-    ui->navigation->setCurrentRow(0);
+    m_pager=new QWidget(this);m_pager->setObjectName("paginationBar");
+    auto *pagination=new QHBoxLayout(m_pager);pagination->setContentsMargins(0,0,0,0);
+    m_previous=new QPushButton("ÉÏÒ»Ò³");m_previous->setObjectName("previousPageButton");
+    m_next=new QPushButton("ÏÂÒ»Ò³");m_next->setObjectName("nextPageButton");
+    m_pageLabel=new QLabel;m_pageLabel->setObjectName("pageNumberLabel");
+    m_pageSize=new QComboBox;m_pageSize->setObjectName("pageSizeCombo");
+    for(int size:{20,50,100})m_pageSize->addItem(QString("Ã¿Ò³%1Ìõ").arg(size),size);
+    pagination->addWidget(m_previous);pagination->addWidget(m_pageLabel);pagination->addWidget(m_next);pagination->addStretch();pagination->addWidget(m_pageSize);
+    ui->contentLayout->addWidget(m_pager);m_pager->hide();
+    connect(m_previous,&QPushButton::clicked,this,[this](){if(m_pageIndex>0){--m_pageIndex;reload();}});
+    connect(m_next,&QPushButton::clicked,this,[this](){++m_pageIndex;reload();});
+    connect(m_pageSize,&QComboBox::currentIndexChanged,this,[this](){m_pageIndex=0;reload();});
+    connect(ui->table,&QTableWidget::cellDoubleClicked,this,[this](int,int){showDetails();});
+    ui->table->setToolTip("Ë«»÷Ò»ÐÐ²é¿´Ö»¶ÁÏêÇé£»Ê¹ÓÃ²Ù×÷°´Å¥ÐÞ¸Ä×ÊÁÏ¡£");
+    for(auto *date:{m_reportFrom,m_reportTo})connect(date,&QDateEdit::dateChanged,this,[this](){
+        if(m_reportDates->isChecked()&&m_reportFrom->date()>m_reportTo->date())
+            ui->statusLabel->setText("ÈÕÆÚ·¶Î§ÎÞÐ§£º¿ªÊ¼ÈÕÆÚ²»ÄÜÍíÓÚ½áÊøÈÕÆÚ¡£");
+    });
+    setupDashboard();showHome();
     auto *timer=new QTimer(this);timer->setInterval(60000);connect(timer,&QTimer::timeout,this,[this](){if(!QApplication::activeModalWidget())reload();});timer->start();
 }
+
 MainWindow::~MainWindow(){delete ui;}
+
 void MainWindow::reload(){
+    if(m_isHome&&m_dashboard){showHome();return;}
     const auto *item=ui->navigation->currentItem();if(!item)return;
     const QString resource=item->data(Qt::UserRole).toString();
+    m_queries->invalidate();ui->table->setEnabled(false);
+    m_export->setEnabled(QStringList{"catalog","readers","loans","myloans","loanhistory","overdue","reservationhistory","statistics"}.contains(resource)&&!(resource=="catalog"&&m_revision->advancedActive()));
+    const int previousRow=ui->table->currentRow();
+    QString selected=m_focusKey;
+    if(selected.isEmpty()&&m_tableResource==resource&&previousRow>=0&&ui->table->item(previousRow,0))selected=ui->table->item(previousRow,0)->text();
+    m_focusKey.clear();ui->table->clearSelection();updateActions();m_tableResource=resource;m_pager->hide();m_previous->setEnabled(false);m_next->setEnabled(false);
+    ui->statusLabel->setText("ÕýÔÚ¼ÓÔØ£¬ÇëÉÔºò¡­");ui->statusLabel->repaint();
     m_revision->context(resource);
     if(m_revision->isPage(resource)){for(auto *bar:{m_actions,m_readerActions,m_loanActions,m_renewActions,m_reservationActions,m_reserveActions,m_reportPanel,m_categoryActions})bar->hide();ui->searchBar->hide();m_revision->loadPage(resource);return;}
-    CirculationService circulation(m_session);const auto queueUpdate=m_session.isGuest()?CirculationResult{true,{},0}:circulation.refresh();
+
     ui->pageTitle->setText(item->text());
     const bool catalog=resource=="catalog";
     const bool readers=resource=="readers"&&m_session.isAdmin();
@@ -94,7 +160,7 @@ void MainWindow::reload(){
     m_reportPanel->setVisible(report);
     m_categoryActions->setVisible(resource=="categories"&&m_session.isAdmin());
     ui->searchBar->setVisible(catalog||readers);
-    ui->searchEdit->setPlaceholderText(readers?QString::fromUtf8("æœç´¢è¯»è€…ç¼–å·ã€å§“åã€è´¦å·ã€å­¦é™¢æˆ–ç±»åˆ«"):QString::fromUtf8("æœç´¢ä¹¦åã€ä½œè€…ã€åˆ†ç±»æˆ–å›¾ä¹¦ç¼–å·"));
+    ui->searchEdit->setPlaceholderText(readers?QString::fromUtf8("ËÑË÷¶ÁÕß±àºÅ¡¢ÐÕÃû¡¢ÕËºÅ¡¢Ñ§Ôº»òÀà±ð"):QString::fromUtf8("ËÑË÷ÊéÃû¡¢×÷Õß¡¢·ÖÀà»òÍ¼Êé±àºÅ"));
     m_actions->setVisible(catalog&&m_session.isAdmin());
     m_readerActions->setVisible(readers);
     m_loanActions->setVisible(resource=="loans"&&m_session.isAdmin());
@@ -102,173 +168,82 @@ void MainWindow::reload(){
     m_renewActions->setVisible(resource=="myloans"||(resource=="loans"&&m_session.isAdmin()));
     m_reservationActions->setVisible(resource=="myreservations"||(resource=="reservations"&&m_session.isAdmin()));
     m_pickup->setVisible(m_session.isAdmin());
-    ui->pageDescription->setText(catalog?(m_session.isAdmin()?QString::fromUtf8("æ–°å¢žå›¾ä¹¦åŽç™»è®°å®žä½“å†Œï¼›é€‰ä¸­ä¸€è¡Œå¯ä¿®æ”¹èµ„æ–™ã€ç®¡ç†å®žä½“å†Œæˆ–æ³¨é”€ã€‚ç™»è®°å†Œæ•°åŒ…å«åŽ†å²æ³¨é”€å†Œã€‚"):QString::fromUtf8("é€‰ä¸­å…¨éƒ¨å€Ÿå‡ºçš„å›¾ä¹¦å¯æäº¤é¢„çº¦ï¼›æœ‰å¯å€Ÿå®žä½“å†Œæ—¶è¯·è”ç³»ç®¡ç†å‘˜ç›´æŽ¥å€Ÿä¹¦ã€‚")):(m_session.isAdmin()?QString::fromUtf8("å…¨é¦†ä¿¡æ¯æŸ¥è¯¢ã€‚åŠžç†å€Ÿè¿˜è¯·è¿›å…¥ã€Œå½“å‰å€Ÿé˜…ã€ã€‚") : QString::fromUtf8("ä»…æ˜¾ç¤ºå½“å‰ç™»å½•è¯»è€…çš„ç›¸å…³ä¿¡æ¯ï¼›å€Ÿè¿˜è¯·ç”±ç®¡ç†å‘˜åŠžç†ï¼›å¯åœ¨æˆ‘çš„å€Ÿé˜…ä¸­ç»­å€Ÿï¼Œåœ¨æˆ‘çš„é¢„çº¦ä¸­æŸ¥çœ‹æˆ–å–æ¶ˆé¢„çº¦ã€‚")));
-    if(catalog&&m_session.isGuest())ui->pageDescription->setText(QString::fromUtf8("æ¸¸å®¢å¯æŸ¥è¯¢å…¬å¼€é¦†è—ï¼›å€Ÿè¿˜ã€ç»­å€Ÿå’Œé¢„çº¦éœ€ç™»å½•æœ‰æ•ˆè¯»è€…è´¦å·ã€‚"));
-    if(resource=="loans")ui->pageDescription->setText(QString::fromUtf8("ç‚¹å‡»åŠžç†å€Ÿä¹¦ï¼Œå¡«å†™è¯»è€…ç¼–å·å’Œå®žä½“å†Œæ¡ç ï¼›é€‰ä¸­å€Ÿé˜…è®°å½•åŽåŠžç†å½’è¿˜ã€‚å½’è¿˜åŽè®°å½•ä¿ç•™åœ¨è¯»è€…çš„æˆ‘çš„å€Ÿé˜…ä¸­ã€‚"));
-    if(resource=="reservations"||resource=="myreservations")ui->pageDescription->setText(QString::fromUtf8("æŒ‰é¢„çº¦å…ˆåŽæŽ’é˜Ÿï¼›é˜Ÿé¦–å¾…å–ä¹¦æ—¶ä¿ç•™ 3 å¤©ã€‚åˆ·æ–°æ—¶å¤„ç†è¿‡æœŸä¸Žé¡ºå»¶ï¼›é€šçŸ¥åœ¨æœ¬ç³»ç»Ÿå†…æŸ¥çœ‹ï¼Œå–ä¹¦è¯·è”ç³»ç®¡ç†å‘˜ã€‚"));
-    if(resource=="loanhistory")ui->pageDescription->setText(QString::fromUtf8("å…¨é¦†å®Œæ•´å€Ÿè¿˜åŽ†å²ï¼›æ—¥æœŸæŒ‰å€Ÿå‡ºæ—¶é—´ç­›é€‰ï¼ŒåŒ…å«å¼€å§‹æ—¥å’Œç»“æŸæ—¥ã€‚è¶…æœŸå¤©æ•°æŒ‰å®žé™…è¶…æœŸæ—¶é•¿å‘ä¸Šå–æ•´ï¼Œå·²å½’è¿˜è®°å½•æŒ‰å½’è¿˜æ—¶é—´ç»“ç®—ã€‚"));
-    if(resource=="overdue")ui->pageDescription->setText(QString::fromUtf8("åªæ˜¾ç¤ºè¶…æœŸä¸”å°šæœªå½’è¿˜çš„å›¾ä¹¦ï¼›æ—¥æœŸæŒ‰å€Ÿå‡ºæ—¶é—´ç­›é€‰ã€‚è¶…æœŸä¸è¶³ä¸€å¤©è®¡ 1 å¤©ï¼›åŠžç†å½’è¿˜è¯·åˆ°å½“å‰å€Ÿé˜…ã€‚"));
-    if(resource=="reservationhistory")ui->pageDescription->setText(QString::fromUtf8("åŒ…å«æŽ’é˜Ÿã€å¾…å–ã€å·²å®Œæˆã€å–æ¶ˆä¸Žè¿‡æœŸè®°å½•ï¼›æ—¥æœŸæŒ‰é¢„çº¦æäº¤æ—¶é—´ç­›é€‰ï¼ŒåŒ…å«é¦–å°¾ä¸¤å¤©ã€‚åŽ†å²ç»“æŸè®°å½•ä¸å†æ˜¾ç¤ºæŽ’é˜Ÿä½ç½®ã€‚"));
+    ui->pageDescription->setText(catalog?(m_session.isAdmin()?QString::fromUtf8("ÐÂÔöÍ¼ÊéºóµÇ¼ÇÊµÌå²á£»Ñ¡ÖÐÒ»ÐÐ¿ÉÐÞ¸Ä×ÊÁÏ¡¢¹ÜÀíÊµÌå²á»ò×¢Ïú¡£µÇ¼Ç²áÊý°üº¬ÀúÊ·×¢Ïú²á¡£"):QString::fromUtf8("Ñ¡ÖÐÈ«²¿½è³öµÄÍ¼Êé¿ÉÌá½»Ô¤Ô¼£»ÓÐ¿É½èÊµÌå²áÊ±ÇëÁªÏµ¹ÜÀíÔ±Ö±½Ó½èÊé¡£")):(m_session.isAdmin()?QString::fromUtf8("È«¹ÝÐÅÏ¢²éÑ¯¡£°ìÀí½è»¹Çë½øÈë¡¸µ±Ç°½èÔÄ¡¹¡£") : QString::fromUtf8("½öÏÔÊ¾µ±Ç°µÇÂ¼¶ÁÕßµÄÏà¹ØÐÅÏ¢£»½è»¹ÇëÓÉ¹ÜÀíÔ±°ìÀí£»¿ÉÔÚÎÒµÄ½èÔÄÖÐÐø½è£¬ÔÚÎÒµÄÔ¤Ô¼ÖÐ²é¿´»òÈ¡ÏûÔ¤Ô¼¡£")));
+    if(catalog&&m_session.isGuest())ui->pageDescription->setText(QString::fromUtf8("ÓÎ¿Í¿É²éÑ¯¹«¿ª¹Ý²Ø£»½è»¹¡¢Ðø½èºÍÔ¤Ô¼ÐèµÇÂ¼ÓÐÐ§¶ÁÕßÕËºÅ¡£"));
+    if(resource=="loans")ui->pageDescription->setText(QString::fromUtf8("µã»÷°ìÀí½èÊé£¬ÌîÐ´¶ÁÕß±àºÅºÍÊµÌå²áÌõÂë£»Ñ¡ÖÐ½èÔÄ¼ÇÂ¼ºó°ìÀí¹é»¹¡£¹é»¹ºó¼ÇÂ¼±£ÁôÔÚ¶ÁÕßµÄÎÒµÄ½èÔÄÖÐ¡£"));
+    if(resource=="reservations"||resource=="myreservations")ui->pageDescription->setText(QString::fromUtf8("°´Ô¤Ô¼ÏÈºóÅÅ¶Ó£»¶ÓÊ×´ýÈ¡ÊéÊ±±£Áô 3 Ìì¡£Ë¢ÐÂÊ±´¦Àí¹ýÆÚÓëË³ÑÓ£»Í¨ÖªÔÚ±¾ÏµÍ³ÄÚ²é¿´£¬È¡ÊéÇëÁªÏµ¹ÜÀíÔ±¡£"));
+    if(resource=="loanhistory")ui->pageDescription->setText(QString::fromUtf8("È«¹ÝÍêÕû½è»¹ÀúÊ·£»ÈÕÆÚ°´½è³öÊ±¼äÉ¸Ñ¡£¬°üº¬¿ªÊ¼ÈÕºÍ½áÊøÈÕ¡£³¬ÆÚÌìÊý°´Êµ¼Ê³¬ÆÚÊ±³¤ÏòÉÏÈ¡Õû£¬ÒÑ¹é»¹¼ÇÂ¼°´¹é»¹Ê±¼ä½áËã¡£"));
+    if(resource=="overdue")ui->pageDescription->setText(QString::fromUtf8("Ö»ÏÔÊ¾³¬ÆÚÇÒÉÐÎ´¹é»¹µÄÍ¼Êé£»ÈÕÆÚ°´½è³öÊ±¼äÉ¸Ñ¡¡£³¬ÆÚ²»×ãÒ»Ìì¼Æ 1 Ìì£»°ìÀí¹é»¹Çëµ½µ±Ç°½èÔÄ¡£"));
+    if(resource=="reservationhistory")ui->pageDescription->setText(QString::fromUtf8("°üº¬ÅÅ¶Ó¡¢´ýÈ¡¡¢ÒÑÍê³É¡¢È¡ÏûÓë¹ýÆÚ¼ÇÂ¼£»ÈÕÆÚ°´Ô¤Ô¼Ìá½»Ê±¼äÉ¸Ñ¡£¬°üº¬Ê×Î²Á½Ìì¡£ÀúÊ·½áÊø¼ÇÂ¼²»ÔÙÏÔÊ¾ÅÅ¶ÓÎ»ÖÃ¡£"));
     if(resource=="statistics"){
         const auto kind=m_statisticsKind->currentData().toString();
-        ui->pageDescription->setText(kind=="stats_popular"?QString::fromUtf8("æŒ‰å€Ÿå‡ºæ¬¡æ•°æŽ’åï¼Œæœ€å¤šæ˜¾ç¤º 10 ç§ï¼›æ—¥æœŸç­›é€‰å€Ÿå‡ºæ—¶é—´ã€‚ç»­å€Ÿä¸é‡å¤è®¡æ¬¡ï¼ŒåŒ…å«åŽ†å²å·²æ³¨é”€å›¾ä¹¦ã€‚å½’è¿˜çŠ¶æ€æˆªè‡³å½“å‰ã€‚"):kind=="stats_monthly"?QString::fromUtf8("æŒ‰å®žé™…å‘ç”Ÿæœˆä»½åˆ†åˆ«ç»Ÿè®¡å€Ÿå‡ºä¸Žå½’è¿˜äº‹ä»¶ï¼›æ—¥æœŸèŒƒå›´é™åˆ¶äº‹ä»¶å‘ç”Ÿæ—¶é—´ã€‚åŒä¸€å€Ÿé˜…å¯åœ¨ä¸åŒæœˆä»½å„è®¡ä¸€æ¬¡ã€‚"):kind=="stats_category"?QString::fromUtf8("å½“å‰åœ¨é¦†å›¾ä¹¦æŒ‰åˆ†ç±»æ±‡æ€»ï¼›ç™»è®°å†Œæ•°åŒ…å«è¿™äº›å›¾ä¹¦åŽ†å²æ³¨é”€çš„å®žä½“å†Œï¼Œå¯å€Ÿä¸Žå€Ÿå‡ºæ•°é‡å®žæ—¶è®¡ç®—ã€‚æ­¤è¡¨ä¸æŒ‰åŽ†å²æ—¥æœŸç­›é€‰ã€‚"):QString::fromUtf8("å½“å‰å…¨é¦†åº“å­˜ä¸Žç´¯è®¡ä¸šåŠ¡æ•°é‡ï¼Œå„æŒ‡æ ‡å£å¾„è§è¡¨æ ¼ã€‚æ­¤è¡¨ä¸æŒ‰åŽ†å²æ—¥æœŸç­›é€‰ï¼›å¯å€Ÿåº“å­˜ä»éœ€éµå®ˆé¢„çº¦ä¼˜å…ˆè§„åˆ™ã€‚"));
+        ui->pageDescription->setText(kind=="stats_popular"?QString::fromUtf8("°´½è³ö´ÎÊýÅÅÃû£¬×î¶àÏÔÊ¾ 10 ÖÖ£»ÈÕÆÚÉ¸Ñ¡½è³öÊ±¼ä¡£Ðø½è²»ÖØ¸´¼Æ´Î£¬°üº¬ÀúÊ·ÒÑ×¢ÏúÍ¼Êé¡£¹é»¹×´Ì¬½ØÖÁµ±Ç°¡£"):kind=="stats_monthly"?QString::fromUtf8("°´Êµ¼Ê·¢ÉúÔÂ·Ý·Ö±ðÍ³¼Æ½è³öÓë¹é»¹ÊÂ¼þ£»ÈÕÆÚ·¶Î§ÏÞÖÆÊÂ¼þ·¢ÉúÊ±¼ä¡£Í¬Ò»½èÔÄ¿ÉÔÚ²»Í¬ÔÂ·Ý¸÷¼ÆÒ»´Î¡£"):kind=="stats_category"?QString::fromUtf8("µ±Ç°ÔÚ¹ÝÍ¼Êé°´·ÖÀà»ã×Ü£»µÇ¼Ç²áÊý°üº¬ÕâÐ©Í¼ÊéÀúÊ·×¢ÏúµÄÊµÌå²á£¬¿É½èÓë½è³öÊýÁ¿ÊµÊ±¼ÆËã¡£´Ë±í²»°´ÀúÊ·ÈÕÆÚÉ¸Ñ¡¡£"):QString::fromUtf8("µ±Ç°È«¹Ý¿â´æÓëÀÛ¼ÆÒµÎñÊýÁ¿£¬¸÷Ö¸±ê¿Ú¾¶¼û±í¸ñ¡£´Ë±í²»°´ÀúÊ·ÈÕÆÚÉ¸Ñ¡£»¿É½è¿â´æÈÔÐè×ñÊØÔ¤Ô¼ÓÅÏÈ¹æÔò¡£"));
     }
-    if(resource=="categories")ui->pageDescription->setText(QString::fromUtf8("æ–°å¢žã€æ”¹åæˆ–åˆ é™¤æœªä½¿ç”¨åˆ†ç±»ï¼›å…³è”å›¾ä¹¦æ•°åŒ…å«å·²æ³¨é”€å›¾ä¹¦ï¼Œä»æœ‰å…³è”æ—¶ä¸èƒ½åˆ é™¤ã€‚"));
-    if(readers)ui->pageDescription->setText(QString::fromUtf8("æ–°å¢žæ—¶ä¸€èµ·åˆ›å»ºè´¦å·å’Œèµ„æ–™ã€‚æš‚åœåŽä»å¯ç™»å½•æŸ¥çœ‹ï¼›æ³¨é”€ä¼šåœç”¨è´¦å·ï¼Œä¿ç•™åŽ†å²è®°å½•ã€‚"));
+    if(resource=="categories")ui->pageDescription->setText(QString::fromUtf8("ÐÂÔö¡¢¸ÄÃû»òÉ¾³ýÎ´Ê¹ÓÃ·ÖÀà£»¹ØÁªÍ¼ÊéÊý°üº¬ÒÑ×¢ÏúÍ¼Êé£¬ÈÔÓÐ¹ØÁªÊ±²»ÄÜÉ¾³ý¡£"));
+    if(readers)ui->pageDescription->setText(QString::fromUtf8("ÐÂÔöÊ±Ò»Æð´´½¨ÕËºÅºÍ×ÊÁÏ¡£ÔÝÍ£ºóÈÔ¿ÉµÇÂ¼²é¿´£»×¢Ïú»áÍ£ÓÃÕËºÅ£¬±£ÁôÀúÊ·¼ÇÂ¼¡£"));
     ui->table->clear();ui->table->setRowCount(0);ui->table->setColumnCount(0);
-    for(int i=0;i<4;++i){findChild<QLabel*>(QString("metricValue%1").arg(i))->setText("â€”");findChild<QLabel*>(QString("metricLabel%1").arg(i))->clear();}
-    const auto summary=m_data.overview();
-    if(!summary.success){ui->statusLabel->setText(summary.error);return;}
-    if(!summary.rows.isEmpty())for(int i=0;i<qMin(4,int(summary.headers.size()));++i){findChild<QLabel*>(QString("metricValue%1").arg(i))->setText(summary.rows[0][i].toString());findChild<QLabel*>(QString("metricLabel%1").arg(i))->setText(summary.headers[i]);}
-    const auto data=report?m_data.report(resource=="statistics"?m_statisticsKind->currentData().toString():resource,reportFilter()):m_data.load(resource,ui->searchEdit->text(),catalog&&m_session.isAdmin()&&m_archived->isChecked(),readers&&m_closedReaders->isChecked());
-    if(!data.success){ui->statusLabel->setText(data.error);return;}
+    for(int i=0;i<4;++i){findChild<QLabel*>(QString("metricValue%1").arg(i))->setText("¡ª");findChild<QLabel*>(QString("metricLabel%1").arg(i))->clear();}
+    const bool paged=(catalog&&!m_revision->advancedActive())||readers||resource=="loanhistory"||resource=="overdue"||resource=="reservationhistory"||resource=="myloans";
+    const auto filter=reportFilter();
+    const QString signature=resource+"|"+ui->searchEdit->text()+"|"+filter.readerKeyword+"|"+filter.bookKeyword+"|"+filter.status+"|"+filter.from.toString(Qt::ISODate)+"|"+filter.to.toString(Qt::ISODate)+"|"+QString::number(m_archived->isChecked())+QString::number(m_closedReaders->isChecked());
+    if(signature!=m_querySignature){m_querySignature=signature;m_pageIndex=0;}
+    const PageRequest page=paged?PageRequest{m_pageIndex,m_pageSize->currentData().toInt()}:PageRequest{};
+    const auto session=m_session;const auto keyword=ui->searchEdit->text();const bool withdrawn=catalog&&m_session.isAdmin()&&m_archived->isChecked(),closed=readers&&m_closedReaders->isChecked();
+    const auto queryResource=resource=="statistics"?m_statisticsKind->currentData().toString():resource;
+    m_export->setEnabled(false);
+    m_queries->submit([session,keyword,withdrawn,closed,queryResource,resource,report,filter,page](){
+        DataService service(session);auto summary=service.overview();if(!summary.success)return summary;
+        CirculationService circulation(session);auto queueUpdate=session.isGuest()?CirculationResult{true,{},0}:circulation.refresh();
+        auto data=report?service.report(queryResource,filter,page):service.load(resource,keyword,withdrawn,closed,page);
+        data.metricHeaders=summary.headers;if(!summary.rows.isEmpty())data.metricValues=summary.rows[0];if(!queueUpdate.success)data.queueWarning=queueUpdate.message;return data;
+    },[this,selected,paged,page,resource](const TableData &data){
+    ui->table->setEnabled(true);
+    m_export->setEnabled(QStringList{"catalog","readers","loans","myloans","loanhistory","overdue","reservationhistory","statistics"}.contains(resource)&&!(resource=="catalog"&&m_revision->advancedActive()));
+    for(int i=0;i<qMin(4,int(data.metricValues.size()));++i){findChild<QLabel*>(QString("metricValue%1").arg(i))->setText(data.metricValues[i].toString());findChild<QLabel*>(QString("metricLabel%1").arg(i))->setText(data.metricHeaders.value(i));}
+    if(data.success&&paged&&m_pageIndex>0&&qint64(m_pageIndex)*page.size>=data.totalRows){m_pageIndex=qMax(0,(data.totalRows-1)/page.size);reload();return;}
+    if(!data.success){updateActions();ui->statusLabel->setText("¼ÓÔØÊ§°Ü£º"+data.error);return;}
     ui->table->setColumnCount(data.headers.size());ui->table->setHorizontalHeaderLabels(data.headers);ui->table->setRowCount(data.rows.size());
     for(int r=0;r<data.rows.size();++r)for(int c=0;c<data.headers.size();++c){
         const auto value=data.rows[r][c];
         QString text;
-        if(value.isNull())text="â€”";
+        if(value.isNull())text="¡ª";
         else if(value.metaType().id()==QMetaType::QDateTime)text=value.toDateTime().toString("yyyy-MM-dd HH:mm");
         else if(value.metaType().id()==QMetaType::QDate)text=value.toDate().toString("yyyy-MM-dd");
         else text=value.toString();
         ui->table->setItem(r,c,new QTableWidgetItem(text));
     }
     ui->table->resizeColumnsToContents();
-    if(!queueUpdate.success)ui->statusLabel->setText(queueUpdate.message);
+    if(!selected.isEmpty())for(int r=0;r<ui->table->rowCount();++r)if(ui->table->item(r,0)->text()==selected){ui->table->selectRow(r);ui->table->scrollToItem(ui->table->item(r,0));break;}
+    m_pager->setVisible(paged);
+    if(paged){
+        const int pages=qMax(1,(data.totalRows+page.size-1)/page.size);
+        m_pageLabel->setText(QString("µÚ%1/%2Ò³ ¡¤ ¹²%3Ìõ").arg(m_pageIndex+1).arg(pages).arg(data.totalRows));
+        m_previous->setEnabled(m_pageIndex>0);m_next->setEnabled(m_pageIndex+1<pages);
+    }
+
     updateActions();
-    if(!queueUpdate.success){ui->statusLabel->setText(queueUpdate.message);return;}
-    ui->statusLabel->setText(data.rows.isEmpty()?QString::fromUtf8("æš‚æ— ç¬¦åˆæ¡ä»¶çš„è®°å½•ã€‚") : QString::fromUtf8("å…± %1 æ¡è®°å½•  Â·  æ›´æ–°äºŽ %2").arg(data.rows.size()).arg(QDateTime::currentDateTime().toString("HH:mm:ss")));
+    if(!data.queueWarning.isEmpty()){ui->statusLabel->setText(data.queueWarning);return;}
+    ui->statusLabel->setText(data.rows.isEmpty()?QString::fromUtf8("ÔÝÎÞ·ûºÏÌõ¼þµÄ¼ÇÂ¼¡£") : QString::fromUtf8("¹² %1 Ìõ¼ÇÂ¼  ¡¤  ¸üÐÂÓÚ %2").arg(data.totalRows).arg(QDateTime::currentDateTime().toString("HH:mm:ss")));
     m_revision->afterLoad(resource);
+    });
 }
+
 void MainWindow::updateActions(){
     const int row=ui->table->currentRow();
     const auto *current=ui->navigation->currentItem();const QString resource=current?current->data(Qt::UserRole).toString():QString();
     const bool categorySelected=m_session.isAdmin()&&resource=="categories"&&row>=0&&ui->table->item(row,0);m_categoryEdit->setEnabled(categorySelected);m_categoryDelete->setEnabled(categorySelected);
     m_reserve->setEnabled(!m_session.isAdmin()&&!m_session.isGuest()&&resource=="catalog"&&row>=0&&ui->table->item(row,6)&&ui->table->item(row,6)->text().toInt()==0);
-    m_renew->setEnabled(row>=0&&(resource=="loans"||(resource=="myloans"&&ui->table->item(row,6)&&ui->table->item(row,6)->text()!=QString::fromUtf8("å·²å½’è¿˜"))));
+    m_renew->setEnabled(row>=0&&(resource=="loans"||(resource=="myloans"&&ui->table->item(row,6)&&ui->table->item(row,6)->text()!=QString::fromUtf8("ÒÑ¹é»¹"))));
     const int stateColumn=resource=="reservations"?3:2;
     const QString reservationState=row>=0&&ui->table->item(row,stateColumn)?ui->table->item(row,stateColumn)->text():QString();
-    m_cancelReservation->setEnabled((resource=="reservations"||resource=="myreservations")&&(reservationState==QString::fromUtf8("æŽ’é˜Ÿä¸­")||reservationState==QString::fromUtf8("å¾…å–ä¹¦")));
-    m_pickup->setEnabled(m_session.isAdmin()&&resource=="reservations"&&reservationState==QString::fromUtf8("å¾…å–ä¹¦"));
+    m_cancelReservation->setEnabled((resource=="reservations"||resource=="myreservations")&&(reservationState==QString::fromUtf8("ÅÅ¶ÓÖÐ")||reservationState==QString::fromUtf8("´ýÈ¡Êé")));
+    m_pickup->setEnabled(m_session.isAdmin()&&resource=="reservations"&&reservationState==QString::fromUtf8("´ýÈ¡Êé"));
     m_return->setEnabled(m_session.isAdmin()&&ui->navigation->currentItem()&&ui->navigation->currentItem()->data(Qt::UserRole).toString()=="loans"&&row>=0&&ui->table->item(row,0));
     const bool selected=m_session.isAdmin()&&ui->navigation->currentItem()&&ui->navigation->currentItem()->data(Qt::UserRole).toString()=="catalog"&&row>=0&&ui->table->item(row,8);
-    const bool active=selected&&ui->table->item(row,8)->text()==QString::fromUtf8("åœ¨é¦†");
+    const bool active=selected&&ui->table->item(row,8)->text()==QString::fromUtf8("ÔÚ¹Ý");
     m_edit->setEnabled(active);m_copies->setEnabled(selected);m_withdraw->setEnabled(active);
     const bool readerSelected=m_session.isAdmin()&&ui->navigation->currentItem()&&ui->navigation->currentItem()->data(Qt::UserRole).toString()=="readers"&&row>=0&&ui->table->item(row,9);
     const QString status=readerSelected?ui->table->item(row,8)->text():QString();
-    const bool enabled=readerSelected&&ui->table->item(row,9)->text()==QString::fromUtf8("å¯ç”¨");
-    m_readerEdit->setEnabled(readerSelected&&status!=QString::fromUtf8("å·²æ³¨é”€"));m_readerClose->setEnabled(readerSelected&&status!=QString::fromUtf8("å·²æ³¨é”€"));m_readerPause->setEnabled(readerSelected&&status==QString::fromUtf8("æ­£å¸¸"));m_readerResume->setEnabled(readerSelected&&status==QString::fromUtf8("æš‚åœå€Ÿé˜…")&&enabled);
-}
-bool MainWindow::selectedBook(BookRecord &book){
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0)){ui->statusLabel->setText(QString::fromUtf8("è¯·å…ˆé€‰ä¸­ä¸€è¡Œå›¾ä¹¦ã€‚"));return false;}
-    QString error;if(!m_books.findBook(ui->table->item(row,0)->text(),book,error)){ui->statusLabel->setText(error);return false;}return true;
-}
-void MainWindow::editBook(bool create){
-    if(!m_session.isAdmin())return;
-    BookRecord book;
-    if(!create&&!selectedBook(book))return;
-    BookDialog dialog(m_books,book,this);if(dialog.exec()!=QDialog::Accepted)return;
-    const auto code=dialog.findChild<QLineEdit*>("catalogNoEdit")->text().trimmed();ui->searchEdit->clear();reload();
-    for(int r=0;r<ui->table->rowCount();++r)if(ui->table->item(r,0)->text()==code){ui->table->selectRow(r);ui->table->scrollToItem(ui->table->item(r,0));break;}
-    ui->statusLabel->setText(dialog.savedMessage);
-}
-void MainWindow::manageCopies(){BookRecord book;if(!selectedBook(book))return;CopiesDialog dialog(m_books,book,this);dialog.exec();reload();}
-void MainWindow::withdrawBook(){
-    BookRecord book;if(!selectedBook(book))return;
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤æ³¨é”€å›¾ä¹¦"),QString::fromUtf8("æ³¨é”€ã€Š%1ã€‹åŠå…¶å®žä½“å†Œï¼Ÿæ³¨é”€åŽä¸å†å‘è¯»è€…æ˜¾ç¤ºï¼Œèµ„æ–™ä¸Žå€Ÿé˜…åŽ†å²ä¿ç•™ã€‚").arg(book.title))!=QMessageBox::Yes)return;
-    const auto result=m_books.withdrawBook(book.id);if(result.success)reload();ui->statusLabel->setText(result.message);
-}
-bool MainWindow::selectedReader(ReaderRecord &reader){
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0)){ui->statusLabel->setText(QString::fromUtf8("è¯·å…ˆé€‰ä¸­ä¸€è¡Œè¯»è€…ã€‚"));return false;}
-    QString error;if(!m_readers.findReader(ui->table->item(row,0)->text(),reader,error)){ui->statusLabel->setText(error);return false;}return true;
-}
-void MainWindow::editReader(bool create){
-    if(!m_session.isAdmin())return;
-    ReaderRecord reader;if(!create&&!selectedReader(reader))return;
-    ReaderDialog dialog(m_session,reader,this);if(dialog.exec()!=QDialog::Accepted)return;
-    ui->searchEdit->clear();reload();for(int r=0;r<ui->table->rowCount();++r)if(ui->table->item(r,0)->text()==dialog.savedNumber){ui->table->selectRow(r);ui->table->scrollToItem(ui->table->item(r,0));break;}ui->statusLabel->setText(dialog.savedMessage);
-}
-void MainWindow::changeReaderState(bool paused){
-    ReaderRecord reader;if(!selectedReader(reader))return;
-    const auto result=m_readers.setPaused(reader.id,paused);if(result.success){reload();for(int r=0;r<ui->table->rowCount();++r)if(ui->table->item(r,0)->text()==reader.readerNo){ui->table->selectRow(r);break;}}ui->statusLabel->setText(result.message);
-}
-void MainWindow::closeReader(){
-    ReaderRecord reader;if(!selectedReader(reader))return;
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤æ³¨é”€è¯»è€…"),QString::fromUtf8("æ³¨é”€ %1ï¼ˆ%2ï¼‰å¹¶åœç”¨å…¶ç™»å½•è´¦å·ï¼ŸåŽ†å²è®°å½•ä¿ç•™ï¼Œå½“å‰ç‰ˆæœ¬ä¸æä¾›æ¢å¤æ³¨é”€ã€‚").arg(reader.name,reader.readerNo))!=QMessageBox::Yes)return;
-    const auto result=m_readers.closeReader(reader.id);if(result.success)reload();ui->statusLabel->setText(result.message);
-}
-
-void MainWindow::borrowBook(){
-    if(!m_session.isAdmin())return;
-    LoanDialog dialog(m_session,this);if(dialog.exec()==QDialog::Accepted){reload();ui->statusLabel->setText(dialog.savedMessage);}
-}
-void MainWindow::returnBook(){
-    if(!m_session.isAdmin()||!ui->navigation->currentItem()||ui->navigation->currentItem()->data(Qt::UserRole).toString()!="loans")return;
-    int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0))return;
-    const qint64 id=ui->table->item(row,0)->text().toLongLong();
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤å½’è¿˜"),QString::fromUtf8("ç¡®è®¤å·²æ”¶åˆ°ã€Š%1ã€‹ï¼ˆæ¡ç  %2ï¼‰å¹¶åŠžç†å½’è¿˜ï¼Ÿ").arg(ui->table->item(row,2)->text(),ui->table->item(row,3)->text()))!=QMessageBox::Yes)return;
-    LoanService service(m_session);const auto result=service.returnLoan(id);if(result.success)reload();ui->statusLabel->setText(result.message);
-}
-
-void MainWindow::renewBook(){
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0))return;
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤ç»­å€Ÿ"),QString::fromUtf8("ç¡®è®¤ç»­å€Ÿé€‰ä¸­å›¾ä¹¦ï¼Ÿç³»ç»Ÿä¼šæ£€æŸ¥è¶…æœŸã€æ¬¡æ•°å’Œé¢„çº¦æƒ…å†µã€‚"))!=QMessageBox::Yes)return;
-    CirculationService service(m_session);const auto result=service.renew(ui->table->item(row,0)->text().toLongLong());reload();ui->statusLabel->setText(result.message);
-}
-void MainWindow::reserveBook(){
-    if(m_session.isAdmin())return;
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0))return;
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤é¢„çº¦"),QString::fromUtf8("é¢„çº¦ã€Š%1ã€‹ï¼Ÿè½®åˆ°ä½ åŽè¯·åœ¨ 3 å¤©å†…è”ç³»ç®¡ç†å‘˜å–ä¹¦ã€‚").arg(ui->table->item(row,1)->text()))!=QMessageBox::Yes)return;
-    CirculationService service(m_session);const auto result=service.reserve(ui->table->item(row,0)->text());reload();ui->statusLabel->setText(result.message);
-}
-void MainWindow::cancelReservation(){
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0))return;
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤å–æ¶ˆé¢„çº¦"),QString::fromUtf8("ç¡®è®¤å–æ¶ˆè¿™æ¡é¢„çº¦ï¼Ÿå–æ¶ˆåŽä¼šé€€å‡ºåŽŸæ¥çš„æŽ’é˜Ÿä½ç½®ã€‚"))!=QMessageBox::Yes)return;
-    CirculationService service(m_session);const auto result=service.cancel(ui->table->item(row,0)->text().toLongLong());reload();ui->statusLabel->setText(result.message);
-}
-void MainWindow::pickupReservation(){
-    if(!m_session.isAdmin())return;
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,6))return;
-    const auto id=ui->table->item(row,0)->text().toLongLong();LoanDialog dialog(m_session,this,id,ui->table->item(row,6)->text());if(dialog.exec()==QDialog::Accepted){reload();ui->statusLabel->setText(dialog.savedMessage);}else reload();
-}
-
-void MainWindow::configureReports(){
-    const QString resource=ui->navigation->currentItem()?ui->navigation->currentItem()->data(Qt::UserRole).toString():QString();
-    const bool statistics=resource=="statistics";const bool history=resource=="loanhistory"||resource=="overdue"||resource=="reservationhistory";
-    QSignalBlocker block(m_reportStatus),blockKind(m_statisticsKind),blockDates(m_reportDates);
-    m_reportReader->clear();m_reportBook->clear();m_reportDates->setChecked(false);m_reportFrom->setDate(QDate::currentDate().addDays(-30));m_reportTo->setDate(QDate::currentDate());m_statisticsKind->setCurrentIndex(0);
-    m_reportReaderLabel->setVisible(history);m_reportReader->setVisible(history);m_reportBookLabel->setVisible(history);m_reportBook->setVisible(history);m_statisticsLabel->setVisible(statistics);m_statisticsKind->setVisible(statistics);
-    m_reportStatus->clear();m_reportStatus->addItem(QString::fromUtf8("å…¨éƒ¨çŠ¶æ€"),"all");
-    if(resource=="reservationhistory"){m_reportStatus->addItem(QString::fromUtf8("æŽ’é˜Ÿä¸­"),"waiting");m_reportStatus->addItem(QString::fromUtf8("å¾…å–ä¹¦"),"notified");m_reportStatus->addItem(QString::fromUtf8("å·²å®Œæˆ"),"fulfilled");m_reportStatus->addItem(QString::fromUtf8("å·²å–æ¶ˆ"),"cancelled");m_reportStatus->addItem(QString::fromUtf8("å·²è¿‡æœŸ"),"expired");}
-    else {m_reportStatus->addItem(QString::fromUtf8("å€Ÿé˜…ä¸­ï¼ˆå«è¶…æœŸï¼‰"),"current");m_reportStatus->addItem(QString::fromUtf8("å·²å½’è¿˜"),"returned");m_reportStatus->addItem(QString::fromUtf8("è¶…æœŸæœªè¿˜"),"overdue");}
-    m_reportStatusLabel->setVisible(resource=="loanhistory"||resource=="reservationhistory");m_reportStatus->setVisible(resource=="loanhistory"||resource=="reservationhistory");
-    m_reportBook->setPlaceholderText(resource=="reservationhistory"?QString::fromUtf8("å›¾ä¹¦ç¼–å·ã€ä¹¦åæˆ–ä½œè€…"):QString::fromUtf8("å›¾ä¹¦ç¼–å·ã€ä¹¦åã€ä½œè€…æˆ–å†Œæ¡ç "));
-    updateReportDates();
-}
-void MainWindow::updateReportDates(){
-    const QString resource=ui->navigation->currentItem()?ui->navigation->currentItem()->data(Qt::UserRole).toString():QString();
-    const QString kind=m_statisticsKind->currentData().toString();const bool enabled=resource!="statistics"||kind=="stats_popular"||kind=="stats_monthly";
-    if(!enabled){QSignalBlocker block(m_reportDates);m_reportDates->setChecked(false);}
-    m_reportDates->setEnabled(enabled);m_reportFrom->setEnabled(enabled&&m_reportDates->isChecked());m_reportTo->setEnabled(enabled&&m_reportDates->isChecked());
-    m_reportDates->setText(!enabled?QString::fromUtf8("å½“å‰ç»Ÿè®¡ä¸æŒ‰æ—¥æœŸ"):resource=="reservationhistory"?QString::fromUtf8("é™å®šé¢„çº¦æ—¥æœŸ"):resource=="statistics"&&kind=="stats_monthly"?QString::fromUtf8("é™å®šå‘ç”Ÿæ—¥æœŸ"):QString::fromUtf8("é™å®šå€Ÿå‡ºæ—¥æœŸ"));
-}
-ReportFilter MainWindow::reportFilter() const{
-    ReportFilter filter;const auto resource=ui->navigation->currentItem()->data(Qt::UserRole).toString();
-    if(resource!="statistics"){filter.readerKeyword=m_reportReader->text();filter.bookKeyword=m_reportBook->text();if(resource!="overdue")filter.status=m_reportStatus->currentData().toString();}
-    if(m_reportDates->isEnabled()&&m_reportDates->isChecked()){filter.from=m_reportFrom->date();filter.to=m_reportTo->date();}
-    return filter;
-}
-
-void MainWindow::changePassword(){
-    PasswordDialog dialog(m_session,this);if(dialog.exec()==QDialog::Accepted)emit logoutRequested();
-}
-void MainWindow::editCategory(bool create){
-    if(!m_session.isAdmin())return;
-    qint64 id=0;QString name;if(!create){const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0))return;id=ui->table->item(row,0)->text().toLongLong();name=ui->table->item(row,1)->text();}
-    CategoryDialog dialog(m_session,id,name,this);if(dialog.exec()!=QDialog::Accepted)return;reload();for(int r=0;r<ui->table->rowCount();++r)if(ui->table->item(r,0)->text().toLongLong()==dialog.savedId){ui->table->selectRow(r);break;}ui->statusLabel->setText(dialog.savedMessage);
-}
-void MainWindow::deleteCategory(){
-    if(!m_session.isAdmin())return;
-    const int row=ui->table->currentRow();if(row<0||!ui->table->item(row,0))return;const auto id=ui->table->item(row,0)->text().toLongLong();
-    if(QMessageBox::question(this,QString::fromUtf8("ç¡®è®¤åˆ é™¤åˆ†ç±»"),QString::fromUtf8("åˆ é™¤åˆ†ç±»ã€Œ%1ã€ï¼Ÿä»…æœªè¢«ä»»ä½•å›¾ä¹¦ä½¿ç”¨çš„åˆ†ç±»å¯ä»¥åˆ é™¤ã€‚").arg(ui->table->item(row,1)->text()))!=QMessageBox::Yes)return;
-    CategoryService service(m_session);const auto result=service.remove(id);reload();ui->statusLabel->setText(result.message);
+    const bool enabled=readerSelected&&ui->table->item(row,9)->text()==QString::fromUtf8("ÆôÓÃ");
+    m_readerEdit->setEnabled(readerSelected&&status!=QString::fromUtf8("ÒÑ×¢Ïú"));m_readerClose->setEnabled(readerSelected&&status!=QString::fromUtf8("ÒÑ×¢Ïú"));m_readerPause->setEnabled(readerSelected&&status==QString::fromUtf8("Õý³£"));m_readerResume->setEnabled(readerSelected&&status==QString::fromUtf8("ÔÝÍ£½èÔÄ")&&enabled);
 }

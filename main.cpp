@@ -5,10 +5,13 @@
 #include "theme.h"
 #include "revisionui.h"
 #include <cstdio>
+#include "applog.h"
 
 int main(int argc,char *argv[]){
     QApplication app(argc,argv);
     app.setApplicationName("LibrarySystem");
+    app.setApplicationVersion("1.12.0");
+    AppLog::initialize();
     qRegisterMetaType<Session>();
     applyTheme(app);
     if(app.arguments().contains("--self-check")){

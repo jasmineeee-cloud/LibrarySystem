@@ -1,3 +1,4 @@
+#include "audit.h"
 #include "readerservice.h"
 #include "authservice.h"
 #include <QSqlQuery>
@@ -5,112 +6,114 @@
 #include <QRegularExpression>
 
 static QString readerSqlError(const QSqlQuery &q){
-    if(q.lastError().nativeErrorCode().contains("1062"))return QString::fromUtf8("ç”¨æˆ·åæˆ–è¯»è€…ç¼–å·å·²å­˜åœ¨ï¼Œè¯·æ¢ä¸€ä¸ªï¼›è´¦å·å’Œèµ„æ–™å‡æœªæ–°å¢ã€‚");
-    return QString::fromUtf8("æ•°æ®åº“æ“ä½œæœªå®Œæˆï¼Œè¯·æ£€æŸ¥è¿æ¥åé‡è¯•ï¼›æœ¬æ¬¡ä¿®æ”¹æœªä¿å­˜ã€‚");
+    if(q.lastError().nativeErrorCode().contains("1062"))return QString::fromUtf8("ÓÃ»§Ãû»ò¶ÁÕß±àºÅÒÑ´æÔÚ£¬Çë»»Ò»¸ö£»ÕËºÅºÍ×ÊÁÏ¾ùÎ´ĞÂÔö¡£");
+    return QString::fromUtf8("Êı¾İ¿â²Ù×÷Î´Íê³É£¬Çë¼ì²éÁ¬½ÓºóÖØÊÔ£»±¾´ÎĞŞ¸ÄÎ´±£´æ¡£");
 }
 bool ReaderService::authorize(QString &error,bool lock){
     if(!m_database.open(&error))return false;
-    if(!m_session.isAdmin()){error=QString::fromUtf8("åªæœ‰ç®¡ç†å‘˜å¯ä»¥ç®¡ç†è¯»è€…ã€‚");return false;}
+    if(!m_session.isAdmin()){error=QString::fromUtf8("Ö»ÓĞ¹ÜÀíÔ±¿ÉÒÔ¹ÜÀí¶ÁÕß¡£");return false;}
     QSqlQuery q(m_database.connection());
     q.prepare(QString("SELECT role,status FROM users WHERE id=?")+(lock?" FOR SHARE":""));q.addBindValue(m_session.userId);
     if(!q.exec()||!q.next()||q.value(0).toString()!="admin"||q.value(1).toString()!="active"){
-        error=QString::fromUtf8("ç®¡ç†å‘˜æƒé™å·²å¤±æ•ˆï¼Œè¯·é‡æ–°ç™»å½•ã€‚");return false;
+        error=QString::fromUtf8("¹ÜÀíÔ±È¨ÏŞÒÑÊ§Ğ§£¬ÇëÖØĞÂµÇÂ¼¡£");return false;
     }
     return true;
 }
 ReaderResult ReaderService::fail(const QString &error){m_database.connection().rollback();return {false,error,0,0};}
 ReaderResult ReaderService::commit(const ReaderRecord &r,const QString &message){
-    if(!m_database.connection().commit())return fail(QString::fromUtf8("ä¿å­˜æœªå®Œæˆï¼Œè¯·åˆ·æ–°æ£€æŸ¥åé‡è¯•ã€‚"));
+    if(!Audit::append(m_database.connection(),m_session,"reader.write",QString::number(r.id)))return fail("Éó¼ÆĞ´ÈëÊ§°Ü£¬±¾´Î²Ù×÷Î´±£´æ£»ÇëÏÈÆôÓÃÉó¼Æ¡£");
+    if(!m_database.connection().commit())return fail(QString::fromUtf8("±£´æÎ´Íê³É£¬ÇëË¢ĞÂ¼ì²éºóÖØÊÔ¡£"));
     return {true,message,r.id,r.userId};
 }
 bool ReaderService::readerTypes(QVector<QPair<int,QString>> &rows,QString &error){
     rows.clear();if(!authorize(error))return false;
     QSqlQuery q(m_database.connection());
     if(!q.exec("SELECT id,name,max_loans,loan_days FROM reader_types ORDER BY id")){error=readerSqlError(q);return false;}
-    while(q.next())rows.append({q.value(0).toInt(),QString::fromUtf8("%1ï¼ˆ%2 å†Œ / %3 å¤©ï¼‰").arg(q.value(1).toString()).arg(q.value(2).toInt()).arg(q.value(3).toInt())});
+    while(q.next())rows.append({q.value(0).toInt(),QString::fromUtf8("%1£¨%2 ²á / %3 Ìì£©").arg(q.value(1).toString()).arg(q.value(2).toInt()).arg(q.value(3).toInt())});
     return true;
 }
 bool ReaderService::findReader(const QString &number,ReaderRecord &r,QString &error){
     if(!authorize(error))return false;
     QSqlQuery q(m_database.connection());
     q.prepare("SELECT r.id,r.user_id,u.username,r.reader_no,r.name,r.department,r.email,r.status,u.status,r.reader_type_id,r.valid_until FROM readers r JOIN users u ON u.id=r.user_id WHERE r.reader_no=? AND u.role='reader'");q.addBindValue(number);
-    if(!q.exec()||!q.next()){error=QString::fromUtf8("è¯»è€…ä¸å­˜åœ¨ï¼Œè¯·åˆ·æ–°åˆ—è¡¨ã€‚");return false;}
+    if(!q.exec()||!q.next()){error=QString::fromUtf8("¶ÁÕß²»´æÔÚ£¬ÇëË¢ĞÂÁĞ±í¡£");return false;}
     r.id=q.value(0).toLongLong();r.userId=q.value(1).toLongLong();r.username=q.value(2).toString();r.readerNo=q.value(3).toString();r.name=q.value(4).toString();r.department=q.value(5).toString();r.email=q.value(6).toString();r.status=q.value(7).toString();r.accountStatus=q.value(8).toString();r.typeId=q.value(9).toInt();r.validUntil=q.value(10).toDate();
     return true;
 }
 bool ReaderService::lockReader(qint64 id,ReaderRecord &r,QString &error){
     QSqlQuery q(m_database.connection());q.prepare("SELECT user_id FROM readers WHERE id=?");q.addBindValue(id);
-    if(!q.exec()||!q.next()){error=QString::fromUtf8("è¯»è€…ä¸å­˜åœ¨ï¼Œè¯·åˆ·æ–°åˆ—è¡¨ã€‚");return false;}
+    if(!q.exec()||!q.next()){error=QString::fromUtf8("¶ÁÕß²»´æÔÚ£¬ÇëË¢ĞÂÁĞ±í¡£");return false;}
     r.id=id;r.userId=q.value(0).toLongLong();
     q.finish();
     q.prepare("SELECT username,role,status FROM users WHERE id=? FOR UPDATE");q.addBindValue(r.userId);
-    if(!q.exec()||!q.next()||q.value(1).toString()!="reader"){error=QString::fromUtf8("è¯¥è´¦å·ä¸å±äºå¯ç®¡ç†çš„è¯»è€…è´¦å·ã€‚");return false;}
+    if(!q.exec()||!q.next()||q.value(1).toString()!="reader"){error=QString::fromUtf8("¸ÃÕËºÅ²»ÊôÓÚ¿É¹ÜÀíµÄ¶ÁÕßÕËºÅ¡£");return false;}
     r.username=q.value(0).toString();r.accountStatus=q.value(2).toString();
     q.finish();
     q.prepare("SELECT status,valid_until FROM readers WHERE id=? AND user_id=? FOR UPDATE");q.addBindValue(id);q.addBindValue(r.userId);
-    if(!q.exec()||!q.next()){error=QString::fromUtf8("è¯»è€…èµ„æ–™å·²å˜åŒ–ï¼Œè¯·åˆ·æ–°ã€‚");return false;}
+    if(!q.exec()||!q.next()){error=QString::fromUtf8("¶ÁÕß×ÊÁÏÒÑ±ä»¯£¬ÇëË¢ĞÂ¡£");return false;}
     r.status=q.value(0).toString();r.validUntil=q.value(1).toDate();
-    if(r.status=="closed"){error=QString::fromUtf8("è¯¥è¯»è€…å·²æ³¨é”€ï¼Œä¸èƒ½å†ä¿®æ”¹æˆ–æ¢å¤ã€‚");return false;}
+    if(r.status=="closed"){error=QString::fromUtf8("¸Ã¶ÁÕßÒÑ×¢Ïú£¬²»ÄÜÔÙĞŞ¸Ä»ò»Ö¸´¡£");return false;}
     return true;
 }
 ReaderResult ReaderService::saveReader(const ReaderRecord &input,const QString &password){
     ReaderRecord r=input;r.username=r.username.trimmed();r.readerNo=r.readerNo.trimmed();r.name=r.name.trimmed();r.department=r.department.trimmed();r.email=r.email.trimmed();
     static const QRegularExpression username("^[A-Za-z0-9][A-Za-z0-9_.-]{2,49}$"),number("^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$"),email("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-    if(!username.match(r.username).hasMatch()||!number.match(r.readerNo).hasMatch())return {false,QString::fromUtf8("ç”¨æˆ·åéœ€ä¸º 3ï½50 ä½å­—æ¯ã€æ•°å­—æˆ– _.-ï¼›è¯»è€…ç¼–å·éœ€ä¸º 1ï½30 ä½å­—æ¯ã€æ•°å­—æˆ– _-ï¼Œé¦–ä½å‡ä¸ºå­—æ¯æˆ–æ•°å­—ã€‚"),0,0};
-    if(r.name.isEmpty()||r.department.isEmpty()||r.name.size()>50||r.department.size()>100||r.email.size()>120||(!r.email.isEmpty()&&!email.match(r.email).hasMatch())||r.typeId<=0||!r.validUntil.isValid()||r.validUntil<QDate::currentDate())return {false,QString::fromUtf8("è¯·å¡«å†™å§“åã€å­¦é™¢ï¼å•ä½ã€ç±»åˆ«åŠä¸æ—©äºä»Šå¤©çš„æœ‰æ•ˆæœŸï¼›é‚®ç®±å¯ç•™ç©ºï¼Œå¡«å†™æ—¶é¡»æ ¼å¼æ­£ç¡®ã€‚"),0,0};
-    if(r.id==0&&(password.size()<8||password.size()>128||!password.contains(QRegularExpression("[A-Za-z]"))||!password.contains(QRegularExpression("[0-9]"))))return {false,QString::fromUtf8("åˆå§‹å¯†ç éœ€ä¸º 8ï½128 ä¸ªå­—ç¬¦ï¼Œå¹¶åŒæ—¶åŒ…å«å­—æ¯å’Œæ•°å­—ã€‚"),0,0};
+    if(!username.match(r.username).hasMatch()||!number.match(r.readerNo).hasMatch())return {false,QString::fromUtf8("ÓÃ»§ÃûĞèÎª 3¡«50 Î»×ÖÄ¸¡¢Êı×Ö»ò _.-£»¶ÁÕß±àºÅĞèÎª 1¡«30 Î»×ÖÄ¸¡¢Êı×Ö»ò _-£¬Ê×Î»¾ùÎª×ÖÄ¸»òÊı×Ö¡£"),0,0};
+    if(r.name.isEmpty()||r.department.isEmpty()||r.name.size()>50||r.department.size()>100||r.email.size()>120||(!r.email.isEmpty()&&!email.match(r.email).hasMatch())||r.typeId<=0||!r.validUntil.isValid()||r.validUntil<QDate::currentDate())return {false,QString::fromUtf8("ÇëÌîĞ´ĞÕÃû¡¢Ñ§Ôº£¯µ¥Î»¡¢Àà±ğ¼°²»ÔçÓÚ½ñÌìµÄÓĞĞ§ÆÚ£»ÓÊÏä¿ÉÁô¿Õ£¬ÌîĞ´Ê±Ğë¸ñÊ½ÕıÈ·¡£"),0,0};
+    if(r.id==0&&(password.size()<8||password.size()>128||!password.contains(QRegularExpression("[A-Za-z]"))||!password.contains(QRegularExpression("[0-9]"))))return {false,QString::fromUtf8("³õÊ¼ÃÜÂëĞèÎª 8¡«128 ¸ö×Ö·û£¬²¢Í¬Ê±°üº¬×ÖÄ¸ºÍÊı×Ö¡£"),0,0};
     QString error;if(!authorize(error))return {false,error,0,0};
     const QString hash=r.id==0?AuthService::hashPassword(password):QString();
-    if(r.id==0&&hash.isEmpty())return {false,QString::fromUtf8("å¯†ç å¤„ç†å¤±è´¥ï¼Œè¯·é‡è¯•ã€‚"),0,0};
-    if(!m_database.connection().transaction())return {false,QString::fromUtf8("æ— æ³•å¼€å§‹ä¿å­˜ï¼Œè¯·é‡è¯•ã€‚"),0,0};
+    if(r.id==0&&hash.isEmpty())return {false,QString::fromUtf8("ÃÜÂë´¦ÀíÊ§°Ü£¬ÇëÖØÊÔ¡£"),0,0};
+    if(!m_database.connection().transaction())return {false,QString::fromUtf8("ÎŞ·¨¿ªÊ¼±£´æ£¬ÇëÖØÊÔ¡£"),0,0};
     if(!authorize(error,true))return fail(error);
-    if(r.id>0){ReaderRecord current;if(!lockReader(r.id,current,error))return fail(error);if(r.username!=current.username)return fail(QString::fromUtf8("ç°æœ‰ç™»å½•ç”¨æˆ·åä¸æ”¯æŒä¿®æ”¹ã€‚"));r.userId=current.userId;}
+    if(r.id>0){ReaderRecord current;if(!lockReader(r.id,current,error))return fail(error);if(r.username!=current.username)return fail(QString::fromUtf8("ÏÖÓĞµÇÂ¼ÓÃ»§Ãû²»Ö§³ÖĞŞ¸Ä¡£"));r.userId=current.userId;}
     QSqlQuery q(m_database.connection());q.prepare("SELECT max_loans FROM reader_types WHERE id=? FOR SHARE");q.addBindValue(r.typeId);
-    if(!q.exec()||!q.next())return fail(QString::fromUtf8("è¯»è€…ç±»åˆ«ä¸å­˜åœ¨ï¼Œè¯·åˆ·æ–°åé‡é€‰ã€‚"));
+    if(!q.exec()||!q.next())return fail(QString::fromUtf8("¶ÁÕßÀà±ğ²»´æÔÚ£¬ÇëË¢ĞÂºóÖØÑ¡¡£"));
     const int maxLoans=q.value(0).toInt();
     q.finish();
     if(r.id>0){
         q.prepare("SELECT id FROM loans WHERE reader_id=? AND returned_at IS NULL FOR UPDATE");q.addBindValue(r.id);if(!q.exec())return fail(readerSqlError(q));int loans=0;while(q.next())++loans;
     q.finish();
-        if(loans>maxLoans)return fail(QString::fromUtf8("å½“å‰æœªå½’è¿˜æ•°é‡è¶…è¿‡æ‰€é€‰ç±»åˆ«ä¸Šé™ï¼Œè¯·å…ˆè¿˜ä¹¦å†è°ƒæ•´ç±»åˆ«ã€‚"));
+        if(loans>maxLoans)return fail(QString::fromUtf8("µ±Ç°Î´¹é»¹ÊıÁ¿³¬¹ıËùÑ¡Àà±ğÉÏÏŞ£¬ÇëÏÈ»¹ÊéÔÙµ÷ÕûÀà±ğ¡£"));
         q.prepare("UPDATE readers SET reader_no=?,name=?,department=?,email=?,reader_type_id=?,valid_until=? WHERE id=?");
         q.addBindValue(r.readerNo);q.addBindValue(r.name);q.addBindValue(r.department);q.addBindValue(r.email);q.addBindValue(r.typeId);q.addBindValue(r.validUntil);q.addBindValue(r.id);
         if(!q.exec())return fail(readerSqlError(q));
-        return commit(r,QString::fromUtf8("è¯»è€…èµ„æ–™å·²ä¿®æ”¹ï¼›è´¦å·å¯†ç å’Œç°æœ‰å€Ÿé˜…æœŸé™ä¿æŒä¸å˜ã€‚"));
+        return commit(r,QString::fromUtf8("¶ÁÕß×ÊÁÏÒÑĞŞ¸Ä£»ÕËºÅÃÜÂëºÍÏÖÓĞ½èÔÄÆÚÏŞ±£³Ö²»±ä¡£"));
     }
     q.prepare("INSERT INTO users(username,password_hash,role,status) VALUES(?,?,'reader','active')");q.addBindValue(r.username);q.addBindValue(hash);if(!q.exec())return fail(readerSqlError(q));
-    q.finish();if(!q.exec("SELECT LAST_INSERT_ID()")||!q.next())return fail(QString::fromUtf8("æ— æ³•è·å–è´¦å·ç¼–å·ã€‚"));r.userId=q.value(0).toLongLong();
+    q.finish();if(!q.exec("SELECT LAST_INSERT_ID()")||!q.next())return fail(QString::fromUtf8("ÎŞ·¨»ñÈ¡ÕËºÅ±àºÅ¡£"));r.userId=q.value(0).toLongLong();
     q.finish();
     q.prepare("INSERT INTO readers(user_id,reader_type_id,reader_no,name,department,email,valid_until) VALUES(?,?,?,?,?,?,?)");q.addBindValue(r.userId);q.addBindValue(r.typeId);q.addBindValue(r.readerNo);q.addBindValue(r.name);q.addBindValue(r.department);q.addBindValue(r.email);q.addBindValue(r.validUntil);
     if(!q.exec())return fail(readerSqlError(q));
     q.finish();
-    if(!q.exec("SELECT LAST_INSERT_ID()")||!q.next())return fail(QString::fromUtf8("æ— æ³•è·å–è¯»è€…ç¼–å·ã€‚"));
+    if(!q.exec("SELECT LAST_INSERT_ID()")||!q.next())return fail(QString::fromUtf8("ÎŞ·¨»ñÈ¡¶ÁÕß±àºÅ¡£"));
     r.id=q.value(0).toLongLong();
     q.finish();
-    return commit(r,QString::fromUtf8("è¯»è€…èµ„æ–™å’Œç™»å½•è´¦å·å·²ä¸€èµ·åˆ›å»ºï¼Œå¯ä»¥ä½¿ç”¨åˆšè®¾ç½®çš„å¯†ç ç™»å½•ã€‚"));
+    return commit(r,QString::fromUtf8("¶ÁÕß×ÊÁÏºÍµÇÂ¼ÕËºÅÒÑÒ»Æğ´´½¨£¬¿ÉÒÔÊ¹ÓÃ¸ÕÉèÖÃµÄÃÜÂëµÇÂ¼¡£"));
 }
 ReaderResult ReaderService::setPaused(qint64 id,bool paused){
     QString error;if(!m_database.open(&error))return {false,error,0,0};
-    if(!m_database.connection().transaction())return {false,QString::fromUtf8("æ— æ³•å¼€å§‹ä¿®æ”¹ï¼Œè¯·é‡è¯•ã€‚"),0,0};
+    if(!m_database.connection().transaction())return {false,QString::fromUtf8("ÎŞ·¨¿ªÊ¼ĞŞ¸Ä£¬ÇëÖØÊÔ¡£"),0,0};
     ReaderRecord r;if(!authorize(error,true)||!lockReader(id,r,error))return fail(error);
-    if(!paused&&(r.accountStatus!="active"||r.validUntil<QDate::currentDate()))return fail(QString::fromUtf8("è´¦å·å·²åœç”¨æˆ–è¯»è€…è¯å·²è¿‡æœŸï¼Œè¯·å…ˆå¤„ç†åå†æ¢å¤èµ„æ ¼ã€‚"));
-    if((paused&&r.status!="active")||(!paused&&r.status!="suspended"))return fail(QString::fromUtf8("è¯»è€…çŠ¶æ€å·²å˜åŒ–ï¼Œè¯·åˆ·æ–°åˆ—è¡¨ã€‚"));
+    if(!paused&&(r.accountStatus!="active"||r.validUntil<QDate::currentDate()))return fail(QString::fromUtf8("ÕËºÅÒÑÍ£ÓÃ»ò¶ÁÕßÖ¤ÒÑ¹ıÆÚ£¬ÇëÏÈ´¦ÀíºóÔÙ»Ö¸´×Ê¸ñ¡£"));
+    if((paused&&r.status!="active")||(!paused&&r.status!="suspended"))return fail(QString::fromUtf8("¶ÁÕß×´Ì¬ÒÑ±ä»¯£¬ÇëË¢ĞÂÁĞ±í¡£"));
     QSqlQuery q(m_database.connection());q.prepare("UPDATE readers SET status=? WHERE id=?");q.addBindValue(paused?"suspended":"active");q.addBindValue(id);if(!q.exec())return fail(readerSqlError(q));
-    return commit(r,paused?QString::fromUtf8("å€Ÿé˜…èµ„æ ¼å·²æš‚åœã€‚è¯¥è¯»è€…ä»å¯ç™»å½•æŸ¥çœ‹è‡ªå·±çš„è®°å½•ã€‚"):QString::fromUtf8("å€Ÿé˜…èµ„æ ¼å·²æ¢å¤ã€‚"));
+    return commit(r,paused?QString::fromUtf8("½èÔÄ×Ê¸ñÒÑÔİÍ£¡£¸Ã¶ÁÕßÈÔ¿ÉµÇÂ¼²é¿´×Ô¼ºµÄ¼ÇÂ¼¡£"):QString::fromUtf8("½èÔÄ×Ê¸ñÒÑ»Ö¸´¡£"));
 }
 ReaderResult ReaderService::closeReader(qint64 id){
+    QString gateError;if(!m_database.open(&gateError)||!Audit::consume(m_database.connection(),m_session,"reader.close",QString::number(id)))return {false,"ÇëÔÙ´ÎÑéÖ¤µ±Ç°¹ÜÀíÔ±Éí·İ¡£",0,0};
     QString error;if(!m_database.open(&error))return {false,error,0,0};
-    if(!m_database.connection().transaction())return {false,QString::fromUtf8("æ— æ³•å¼€å§‹æ³¨é”€ï¼Œè¯·é‡è¯•ã€‚"),0,0};
+    if(!m_database.connection().transaction())return {false,QString::fromUtf8("ÎŞ·¨¿ªÊ¼×¢Ïú£¬ÇëÖØÊÔ¡£"),0,0};
     ReaderRecord r;if(!authorize(error,true)||!lockReader(id,r,error))return fail(error);
     QSqlQuery q(m_database.connection());q.prepare("SELECT id FROM loans WHERE reader_id=? AND returned_at IS NULL FOR UPDATE");q.addBindValue(id);
     if(!q.exec())return fail(readerSqlError(q));
-    if(q.next())return fail(QString::fromUtf8("è¯¥è¯»è€…è¿˜æœ‰æœªå½’è¿˜å›¾ä¹¦ï¼Œä¸èƒ½æ³¨é”€ã€‚"));
+    if(q.next())return fail(QString::fromUtf8("¸Ã¶ÁÕß»¹ÓĞÎ´¹é»¹Í¼Êé£¬²»ÄÜ×¢Ïú¡£"));
     q.finish();
     q.prepare("SELECT id FROM reservations WHERE reader_id=? AND status IN('waiting','notified') FOR UPDATE");q.addBindValue(id);
     if(!q.exec())return fail(readerSqlError(q));
-    if(q.next())return fail(QString::fromUtf8("è¯¥è¯»è€…è¿˜æœ‰æœ‰æ•ˆé¢„çº¦ï¼Œè¯·å…ˆå¤„ç†é¢„çº¦åå†æ³¨é”€ã€‚"));
+    if(q.next())return fail(QString::fromUtf8("¸Ã¶ÁÕß»¹ÓĞÓĞĞ§Ô¤Ô¼£¬ÇëÏÈ´¦ÀíÔ¤Ô¼ºóÔÙ×¢Ïú¡£"));
     q.finish();
     q.prepare("UPDATE readers SET status='closed' WHERE id=?");q.addBindValue(id);if(!q.exec())return fail(readerSqlError(q));
     q.prepare("UPDATE users SET status='disabled' WHERE id=? AND role='reader'");q.addBindValue(r.userId);if(!q.exec())return fail(readerSqlError(q));
-    return commit(r,QString::fromUtf8("è¯»è€…å·²æ³¨é”€ï¼Œç™»å½•è´¦å·å·²åœç”¨ï¼›èµ„æ–™å’Œå†å²è®°å½•ä¿ç•™ã€‚"));
+    return commit(r,QString::fromUtf8("¶ÁÕßÒÑ×¢Ïú£¬µÇÂ¼ÕËºÅÒÑÍ£ÓÃ£»×ÊÁÏºÍÀúÊ·¼ÇÂ¼±£Áô¡£"));
 }

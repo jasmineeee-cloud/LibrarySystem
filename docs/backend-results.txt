@@ -1,0 +1,63 @@
+PASS isolated database opens
+PASS set isolated administrator password
+PASS install audit as real administrator
+PASS reader cannot install audit
+PASS forged role rejected
+PASS reader cannot inspect audit
+PASS inverted dates rejected
+PASS invalid action rejected
+PASS begin audit transaction
+PASS append inside transaction
+PASS rollback removes audit
+PASS book mutation committed
+PASS successful mutation has receipt
+PASS inject audit write failure
+PASS audit failure blocks mutation
+PASS audit failure rolls back business row
+PASS remove failure injection
+PASS withdraw requires fresh confirmation
+PASS reader closure requires confirmation
+PASS wrong password denied
+PASS forged administrator denied grant
+PASS correct password issues confirmation
+PASS confirmation bound to action
+PASS mismatched attempt consumes token
+PASS confirmation bound to object
+PASS correct confirmation accepted
+PASS confirmation cannot replay
+PASS new confirmation invalidates previous grant
+PASS latest confirmation valid
+PASS disable fixture administrator
+PASS disabled account invalidates confirmation
+PASS password change invalidates confirmation
+PASS confirmed withdrawal commits
+PASS protected service rejects reused confirmation
+PASS exact action and actor filter
+PASS audit exposes metadata only
+PASS invalid actor filter rejected
+PASS restore requires confirmation before creating database
+PASS create additional administrator with audit
+PASS administrator reset and disable require confirmation
+PASS confirmed administrator reset and disable
+PASS disabled account cannot authenticate
+PASS overdue locking also requires confirmation
+PASS headless backup creation
+PASS confirmed restore into new isolated database
+PASS restored business rows match source
+PASS restore start receipt stays in source database
+PASS restore completion receipt in source database
+PASS restore never rewinds or copies audit history
+PASS existing restore target remains protected
+PASS failed restore has correct outcome
+PASS simulate pre-audit database
+PASS missing audit table blocks write
+PASS missing audit table leaves no business row
+PASS restore isolated audit table
+PASS event loop responsive during background query
+PASS queue executes running and latest pending only
+PASS stale results cannot replace latest result
+PASS navigation invalidates outstanding result
+PASS destroyed owner receives no callback
+PASS worker exception becomes query error
+PASS database query uses worker-owned connection
+Backend checks: 62 passed, 0 failed; QCoreApplication only, no pages created.

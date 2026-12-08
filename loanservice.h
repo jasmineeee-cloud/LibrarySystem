@@ -16,4 +16,5 @@ private:
     LoanResult finish(qint64 id,const QString &message);
     Session m_session;
     Database m_database;
+    QString m_queryFailure;
 };

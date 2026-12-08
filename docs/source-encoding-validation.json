@@ -1,0 +1,646 @@
+{
+  "encoding": "GBK / Windows-936",
+  "bom": false,
+  "files": 106,
+  "strict_decode": true,
+  "lossless_round_trip": true,
+  "chinese_samples_verified": true,
+  "entries": [
+    {
+      "file": "applog.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "6050ac1a503afe4781c6473d14b2674f9e82a5c2db916f76625167a6ce486fe9"
+    },
+    {
+      "file": "applog.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "22c2c76ed363b79c64d8af2c874b1b00639ba63a2cdc3eb1d4220f2314ce9e81"
+    },
+    {
+      "file": "asyncquery.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "4987bb03e632892e44f4db30ad421e9cbd1b78438aafab29543a71969345ea26"
+    },
+    {
+      "file": "audit.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "bfac98308e10176727e1a42ab090887c39d2ebcef9f74332dbfba4808a25b04e"
+    },
+    {
+      "file": "audit.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "ee93bc21a71f04899968488a361fb10b0a73dd3ffd32aa9498d22b087aaa91f2"
+    },
+    {
+      "file": "auditui.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "1bbef16f15645074a72d368bf85fcb309ba658e078eb924e8534cfe1cd76025b"
+    },
+    {
+      "file": "auditui.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "cbe82c28012cc9e96ec12597aae1ab37e465b01e791d594dce16e004a857aefa"
+    },
+    {
+      "file": "authservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "304f14fd92e398cc862aa10f953002299d4e6b42d6b693c0059662b0cb7647ec"
+    },
+    {
+      "file": "authservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "d45595143f745fddf797fd919c87a1c44757b3d11e782bc19ab10357292c0407"
+    },
+    {
+      "file": "backupdialog.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "5ca2215a4d63c98e2a0fcd82b40efb34fa966faa234cf6fc2fe3f5ef641fdabf"
+    },
+    {
+      "file": "backupdialog.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "d6471502982f390b1c39f5952bfdcfcb3947a699f7ffe7158c8a407d92039cd7"
+    },
+    {
+      "file": "backupservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "a52eb6816ec793e451fd8f1d96c1b49e03f219e486264e3782341b08ffa5435d"
+    },
+    {
+      "file": "backupservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "5f53db4a30d7eb7e6cae00542b645c19fdc17ba8ac659c71274d585367658ce8"
+    },
+    {
+      "file": "bookdialogs.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "127c5c0af91fb5c7e6c32e4f1aed403e6fd322ee9e0bbe8b1403c8b873f03f96"
+    },
+    {
+      "file": "bookdialogs.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "887403df2c4bdf712afc0ac31ae586b97acda97999c5306e686b29c70e9e5959"
+    },
+    {
+      "file": "bookservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "4d1f5947a15f8af228fb0acf234e92b1c59f104a402744522e7fd5c74f8d067e"
+    },
+    {
+      "file": "bookservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "5ce679cb60937eca752d748747bf60fb60091d204f55220957826a9a19a996d9"
+    },
+    {
+      "file": "categoryservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c5311e3485870ef420ea2555312de618021f2824c1128791bc96de6146334e36"
+    },
+    {
+      "file": "categoryservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "f806f54a166114124e0fc3e299a7dc0317afbe5a713f8b240eab05e0f8849efe"
+    },
+    {
+      "file": "circulationservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "79db3ef6ad1de08bac48842ea60211e253319960fd0a08fe28d44699c2674c27"
+    },
+    {
+      "file": "circulationservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "17f90686ee3523d25ce2d14c1726714d004cb9ecc47d1e93dcbdfc4d6cdbb4c2"
+    },
+    {
+      "file": "connectiondialog.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "2cbdc3662bb21e45517889fb232c70b0f1219862a3dbc3486efeeebb86cc1b83"
+    },
+    {
+      "file": "connectiondialog.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "5a6b25691be0e8f72d248db2ae11c4da2741dc02d4cd7af631257e7250a1426c"
+    },
+    {
+      "file": "connectionsettings.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "b0d0c8b66f07161a4a66fe0bdc8e25d546890b57fe98f8d1106c11191224fd92"
+    },
+    {
+      "file": "connectionsettings.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "e888043e24a73d35f7687c9c3fd5bca917092dd8bb018bc035a97b23171f0733"
+    },
+    {
+      "file": "dashboardservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "ad65bea20488873ae0598881c3234597cb6c29559a041d50a32bd636419ca489"
+    },
+    {
+      "file": "dashboardservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "868b9fde8338e3ba59a5f042df6b9bd3294733d060cbf34a2ad6f3f4716c35c2"
+    },
+    {
+      "file": "dashboardwidget.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "28b3a089dcd9d0d1c6c89502c9aa7ddcc98f805228a91c729e0adc23921bda33"
+    },
+    {
+      "file": "dashboardwidget.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "ceb24b314f61e5edce6972c771f8b146575b3d318ae97263e5c315caaa2ad406"
+    },
+    {
+      "file": "database.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "d2893e13c40baa7e81afdd368aadc58c459d5e3f3f8628e7d9318a207b4d0f40"
+    },
+    {
+      "file": "database.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "4cbc75483b371629c9f20bd740c47931108dca52d886f90fc65d99557d0aff19"
+    },
+    {
+      "file": "dataservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "de9f08f913b77448170ed26b6b170653a5695ae877baa95157446716a129ffad"
+    },
+    {
+      "file": "dataservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "08fa2ef8544d6f74117b53a4f9a2f11b063817040584f5f875cf3ee324525c06"
+    },
+    {
+      "file": "dataservice_report.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "f8ec1d2de0a3104450db3270f77aaaf98b6cdfe54ef7d7da8232fb8e3de8f4cf"
+    },
+    {
+      "file": "demanddialog.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "52037118a75734b26666eac8aacfc98d1c4ff9db4dcdf59b41babbcc7a516a15"
+    },
+    {
+      "file": "demanddialog.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "8b5c03dfe5295a8c7c9006b0c311b83d3e25d42855a0157dd7b24dc0eb1f0a85"
+    },
+    {
+      "file": "demandservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "ea0604e23029c96340a9c7923fe1167af91156b917fbd3e6065b8095c736e19d"
+    },
+    {
+      "file": "demandservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "77e0a67421adb1e451242c7aa06bad3e5b71df5b1ec6a8d8ce97458a0e1905c8"
+    },
+    {
+      "file": "loandialog.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "02d2f0a9e8da57316e95f56e4aef10eec4145b9f236451eaa62c9e27179733db"
+    },
+    {
+      "file": "loandialog.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c1438d7aa936105f703b6c1faec8d95f4ac965717fdda353f910e53d4b9a3d86"
+    },
+    {
+      "file": "loanservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "35f81c9e073eda23cf440d11fe5b1b857fde690807411f22f1c7bc1b5df13720"
+    },
+    {
+      "file": "loanservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "549b56e1683b3898d28e3bc5ac38215fa1d7c5244db0fd362382c14fc252191e"
+    },
+    {
+      "file": "loginwindow.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "026e5f54390eded26f0bdfc6598232993107f0528fb018052394c0b442c532ae"
+    },
+    {
+      "file": "loginwindow.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "be09f9c09d19de2caab6a0d30f7a173f4acdd5edc7ec18441a74192be8a1d506"
+    },
+    {
+      "file": "main.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "952ead094aacdeda1f037aad5ce0c185a9bc26df55e3cf516be26d9d973de0fd"
+    },
+    {
+      "file": "mainwindow.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "2a500843cd0b8df36c54890ffe2c43e257527922a46fd3cd2839d1df6cc397ba"
+    },
+    {
+      "file": "mainwindow.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "8ccbbb2f63c07236d4eb2b5c733d44d29871d0ec09e55ce9713365f8a3f11c24"
+    },
+    {
+      "file": "mainwindow_books.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "8308b6dad7dd89c118e4c96562b4cd01ff64d6e4299f286085475e495242f9d5"
+    },
+    {
+      "file": "mainwindow_dashboard.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "e73f06de96672842d95574e9e0c742921a29fe57d37b8be3bba6fff7ac92e686"
+    },
+    {
+      "file": "mainwindow_details.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "6f1f265bb785277f67e7ac7de33f606003cf4d76b9178211c360a6139a1c870a"
+    },
+    {
+      "file": "mainwindow_export.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "47d760dc5b332fc42e9753d0fd8170876778e7c5178160f825d3c4cb5a08589a"
+    },
+    {
+      "file": "mainwindow_loans.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "e4bbeeef3c5b8bbce42e8a13b8a8380f7fece674c6ac8fa1757a7c4e768ec4a7"
+    },
+    {
+      "file": "mainwindow_management.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "f00d09eef40fb7beef85b138e323ef706f578bee6d177e2528ae2c27a1b65005"
+    },
+    {
+      "file": "mainwindow_readers.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "196415fc03deea559beee991f81dcca71e7621b4354cdeb770a70b2b1626bd1b"
+    },
+    {
+      "file": "mainwindow_reports.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "604f35ecae4c10e4569302abe3e1888875c236d9760d0bb2d1456ca3ff7d8aa3"
+    },
+    {
+      "file": "managementdialogs.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "d6d74128493f8b61495c7ab06f476f65c537d5a48a2f52bfee02d743e773e1bc"
+    },
+    {
+      "file": "managementdialogs.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "82319cdd3d8c211b8b9aa92126466238aaed7f640c3dc8d607212d68fc343ef6"
+    },
+    {
+      "file": "navigationgroups.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "4954e6e7c6ea16e1cbd271b0f7227a3452b194be5e4f54a12bda54609bccb5ea"
+    },
+    {
+      "file": "navigationgroups.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "84eb08bd00c7bee75d4831700ce26fc6e2e38719f1a768b283da14c687db1f95"
+    },
+    {
+      "file": "passwordservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "dd89884e4c3e4b9aff92e905c8b79941882d1dfd8f057e76c0d5c774ce1ba909"
+    },
+    {
+      "file": "readerdialog.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "9582a6f0ba49db49095f7e5d8129a5fba3766c6fa8bcb731f6d2e223f928bf10"
+    },
+    {
+      "file": "readerdialog.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "0679ebfc45ad157f98ecc0107b62b140b32e43dbeedbd9a9fabe7185322cc04e"
+    },
+    {
+      "file": "readerservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "1617268c5fe4dfb2905a2cfaba22901bdb2055c7b4617598d52c6be0a6f60bbd"
+    },
+    {
+      "file": "readerservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "292f314a3449a1da34b35741194e164a53cd9171284609255e69388778a723a3"
+    },
+    {
+      "file": "readingdiscovery.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c05886d1e77d8c4cfe3042a330adda5a320c1d70c8743eda2a18f7e67968c65e"
+    },
+    {
+      "file": "readingdiscovery.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "54f29575cd2b12c12ba5fc36db44ec7173dc39a9c9043f7ea8c324bc6f072760"
+    },
+    {
+      "file": "recommendationservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "520b6ad5d8f46870333f2d15a16cded5d2f00884f760f59804b5fb9556f0be61"
+    },
+    {
+      "file": "recommendationservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "1445fc704029cfd974910ba08ec78706078ac6b576119e1603ace6545054f93a"
+    },
+    {
+      "file": "reportexport.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "ccbd718f39dfcdcf1ee26fec4a3e503ba35e52d61dd6c6f91c1976dbe8e20a70"
+    },
+    {
+      "file": "reportexport.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "84e18274da0f2cae1b205520332a9efd2cf2c45ae3c08b268897db3847353f01"
+    },
+    {
+      "file": "revisionqueries.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "5b838b94e31bf73cf4e93cebc70c034367daa065d93abb8b15a599512dd87064"
+    },
+    {
+      "file": "revisionservice.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "1a0a281f32af8abf2ffe2ca766d37a81adaa6c91fcdc754fb032cc8d13f3963a"
+    },
+    {
+      "file": "revisionservice.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "4a28f05db3060d4701e37a6c031b21bf6ca1860bae7e90f15521161418290c71"
+    },
+    {
+      "file": "revisionui.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "9c22630c11a7ceebdff86ce5fb6df6402a52466ae78a79e7d6d9d5fe9813087f"
+    },
+    {
+      "file": "revisionui.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "854159f95b5edc26adaaf556d24a7573d8d025ea1ba81841ff5d0ed89343f654"
+    },
+    {
+      "file": "schema_upgrade.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c0e48fe9fb5f0b77c3f9366859f4ce74c72481279c6e4778415cb89fb5cd05a2"
+    },
+    {
+      "file": "schema_upgrade.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "75908bd24bb2cc94ec23424824c93e496a0cac74bed11f1ae6ced492ecd0ddc9"
+    },
+    {
+      "file": "session.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "be6f39f89790d13c1157625fd3b42243aba91c9fdbbb2a0ff1ecf89b8040bc70"
+    },
+    {
+      "file": "theme.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "f917033d556bf5088396da093d6476697acd96dbf23b9d3c3159a09134a70a52"
+    },
+    {
+      "file": "theme.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "1296486c8ab2de3805ef9e52e4aedce223b4d32febd189db54fafa1a41bb0cf4"
+    },
+    {
+      "file": "tests/backend.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "772d3cf4bbc3818b440ab4983c543bf0fdfc951516d671d427d30c51b054d966"
+    },
+    {
+      "file": "tests/booktests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "6f57f77ca03978ff735e4408bd2e213adde6bfdf13dede31e00595aa83dc3b70"
+    },
+    {
+      "file": "tests/booktests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "6203e82f2d3d211b541200b4e0be44f06b1f77b8ee184c2bfaa18e27cd8523ea"
+    },
+    {
+      "file": "tests/circulationtests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "08985d8df40354aa8fe774d9cb6b4355676a5b6d3d255fde9d4f06d8dc8d423d"
+    },
+    {
+      "file": "tests/circulationtests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "7eaa8aef6f125d75f09304f1f9de3d007d5053f2861e9e3ad2ed2daf46c342c0"
+    },
+    {
+      "file": "tests/confirmed.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "f98bc57d02e7a96d12364f91aac90ff63f77b3b20a0e8289b9947831f8b64d18"
+    },
+    {
+      "file": "tests/dashboardtests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "abd0db2a77415f0af0fc31960aac8872c9c72f2f2365c426f682fdb6950bf39f"
+    },
+    {
+      "file": "tests/dashboard_ui.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "07702cf5598efb4af05a6ea6167488221d33dbd039cc910201a60abd90a6cfee"
+    },
+    {
+      "file": "tests/demandtests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "23e09a0f0c6c2aa3f6434aa2562b36b19357079f92819f175d7400382d82235e"
+    },
+    {
+      "file": "tests/exporttests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c23869bde169efb465ecec61a98c9e1871cfc5ac7c358583948491e933279057"
+    },
+    {
+      "file": "tests/exporttests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "f437ea0b02d3a35b8a8b99e2204bcef639702c7a7a37e14d937c8c45117d023b"
+    },
+    {
+      "file": "tests/loantests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "2a9ba7930dedc9878b58cc2ec93f30f3c11aff3bd3219b803e0f066298f7a103"
+    },
+    {
+      "file": "tests/loantests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c18cff25bbd3f15628d4b417087e95c07fba8cee2c39988ee526f22400599bde"
+    },
+    {
+      "file": "tests/main.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c9aa425c50c7adc0756c85b4b65df7e29c065256d61624b4d5993360ab99e776"
+    },
+    {
+      "file": "tests/managementtests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c4a93c825de7499e243f3192377ed109705cee6426066750f56edcea14fc0a69"
+    },
+    {
+      "file": "tests/managementtests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "50750e401d45dcf9dfade64ea4519bc8643d0f6c62eeb95c2471dd0d7ff9451f"
+    },
+    {
+      "file": "tests/navigationtests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "8eb52935d78569034064a5f35ab2952f4b7a1294e237d15ba324b2c745a9198f"
+    },
+    {
+      "file": "tests/readertests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "16ef50cdcdbf538150aa18849d73c3678f5307de5e38139a8ffe1488852238f4"
+    },
+    {
+      "file": "tests/readertests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "2db3b9016d8234818e1f5c85e04e030b24c3ffc71c4957d462bdfc0ec3e9fb01"
+    },
+    {
+      "file": "tests/recommendationtests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "59b4c663672c79eeb8c9ea220276f14af2ee3c80733f0dbee8bac0273b4a1a6b"
+    },
+    {
+      "file": "tests/reliabilitytests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "70c6bea6a0f84090d1f1f494931ad8d938c1db994cd2367c7c874ff31e9a7e8f"
+    },
+    {
+      "file": "tests/reliabilitytests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "415e66de12d2d76d7c4ea6c204084a532f5b311392295c1eb158b612ddbce21c"
+    },
+    {
+      "file": "tests/reporttests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "89fed373a2f8235a55492ae858b88d66e6e671535973b503def0bc902d7d608e"
+    },
+    {
+      "file": "tests/reporttests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "c15d06d7aa1c74610387574ceba647e05b9c2f68bf6dd47a9487c43f213c1c9c"
+    },
+    {
+      "file": "tests/revisiontests.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "7e415340c55f41dc3f5fb48b86b7985ce7df0c3934263cc690c52252a35d0d57"
+    },
+    {
+      "file": "tests/revisiontests.h",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "891f6c9cf1e873ca9e1d52e2772e8261ef010eb0ec9f9e8e101684ee17ec9465"
+    }
+  ]
+}

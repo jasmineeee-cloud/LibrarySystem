@@ -1,0 +1,5 @@
+{
+  "Test": "connection_loss_rolls_back_uncommitted_write",
+  "Passed": true,
+  "RemainingRows": 0
+}

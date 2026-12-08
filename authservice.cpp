@@ -37,33 +37,33 @@ AuthResult AuthService::authenticate(const QString &username,const QString &pass
 AuthResult AuthService::authenticateOn(Database &database,const QString &username,const QString &password) {
     AuthResult result;
     const auto name=username.trimmed();
-    if(name.isEmpty()&&password.isEmpty()){result.success=true;result.session.role="guest";result.session.username="guest";result.session.displayName=QString::fromUtf8("æ¸¸å®¢");return result;}
+    if(name.isEmpty()&&password.isEmpty()){result.success=true;result.session.role="guest";result.session.username="guest";result.session.displayName=QString::fromUtf8("ÓÎ¿Í");return result;}
     if(name.isEmpty() || password.isEmpty()) {
-        result.message=QString::fromUtf8("è¯·è¾“å…¥ç”¨æˆ·åå’Œå¯†ç ã€‚");return result;
+        result.message=QString::fromUtf8("ÇëÊäÈëÓÃ»§ÃûºÍÃÜÂë¡£");return result;
     }
     if(name.size()>50 || password.size()>256) {
-        result.message=QString::fromUtf8("ç”¨æˆ·åæˆ–å¯†ç é•¿åº¦è¶…å‡ºå…è®¸èŒƒå›´ã€‚");return result;
+        result.message=QString::fromUtf8("ÓÃ»§Ãû»òÃÜÂë³¤¶È³¬³öÔÊĞí·¶Î§¡£");return result;
     }
     if(!database.open(&result.message))return result;
     QSqlQuery q(database.connection());
     q.prepare("SELECT u.id,u.username,u.password_hash,u.role,u.status,r.id,r.name,r.status,r.valid_until FROM users u LEFT JOIN readers r ON r.user_id=u.id WHERE u.username=?");
     q.addBindValue(name);
-    if(!q.exec()) {result.message=QString::fromUtf8("è´¦å·æŸ¥è¯¢å¤±è´¥ï¼Œè¯·æ£€æŸ¥æ•°æ®åº“è¿æ¥åé‡è¯•ã€‚");return result;}
-    if(!q.next()) {result.message=QString::fromUtf8("ç”¨æˆ·åæˆ–å¯†ç ä¸æ­£ç¡®ã€‚");return result;}
-    if(!verifyPassword(password,q.value(2).toString())) {result.message=QString::fromUtf8("ç”¨æˆ·åæˆ–å¯†ç ä¸æ­£ç¡®ã€‚");return result;}
-    if(q.value(4).toString()!="active") {result.message=QString::fromUtf8("è¯¥è´¦å·å·²åœç”¨ï¼Œè¯·è”ç³»ç®¡ç†å‘˜ã€‚");return result;}
+    if(!q.exec()) {result.message=QString::fromUtf8("ÕËºÅ²éÑ¯Ê§°Ü£¬Çë¼ì²éÊı¾İ¿âÁ¬½ÓºóÖØÊÔ¡£");return result;}
+    if(!q.next()) {result.message=QString::fromUtf8("ÓÃ»§Ãû»òÃÜÂë²»ÕıÈ·¡£");return result;}
+    if(!verifyPassword(password,q.value(2).toString())) {result.message=QString::fromUtf8("ÓÃ»§Ãû»òÃÜÂë²»ÕıÈ·¡£");return result;}
+    if(q.value(4).toString()!="active") {result.message=QString::fromUtf8("¸ÃÕËºÅÒÑÍ£ÓÃ£¬ÇëÁªÏµ¹ÜÀíÔ±¡£");return result;}
     result.session.userId=q.value(0).toLongLong();
     result.session.username=q.value(1).toString();
     result.session.role=q.value(3).toString();
-    if(result.session.role!="admin" && result.session.role!="reader") {result.message=QString::fromUtf8("è´¦å·è§’è‰²é…ç½®æ— æ•ˆã€‚");return result;}
+    if(result.session.role!="admin" && result.session.role!="reader") {result.message=QString::fromUtf8("ÕËºÅ½ÇÉ«ÅäÖÃÎŞĞ§¡£");return result;}
     if(!result.session.isAdmin()) {
         const auto readerStatus=q.value(7).toString();
         if(q.value(5).isNull() || (readerStatus!="active" && readerStatus!="suspended") || q.value(8).toDate()<QDate::currentDate()) {
-            result.message=QString::fromUtf8("è¯»è€…èµ„æ–™æœªå¯ç”¨æˆ–å·²è¿‡æœŸï¼Œè¯·è”ç³»ç®¡ç†å‘˜ã€‚");return result;
+            result.message=QString::fromUtf8("¶ÁÕß×ÊÁÏÎ´ÆôÓÃ»òÒÑ¹ıÆÚ£¬ÇëÁªÏµ¹ÜÀíÔ±¡£");return result;
         }
         result.session.readerId=q.value(5).toLongLong();
         result.session.displayName=q.value(6).toString();
-    }else result.session.displayName=QString::fromUtf8("å›¾ä¹¦ç®¡ç†å‘˜");
+    }else result.session.displayName=QString::fromUtf8("Í¼Êé¹ÜÀíÔ±");
     result.success=true;
     return result;
 }

@@ -5,13 +5,13 @@
 #include <QLabel>
 #include <QPushButton>
 LoanDialog::LoanDialog(const Session &session,QWidget *parent,qint64 reservationId,const QString &readerNo):QDialog(parent){
-    setWindowTitle(QString::fromUtf8("åŠžç†å€Ÿä¹¦"));resize(540,310);
-    auto *layout=new QVBoxLayout(this);auto *help=new QLabel(QString::fromUtf8("è¯»è€…ç¼–å·ï¼šåœ¨ã€Œè¯»è€…ä¿¡æ¯ã€ä¸­æŸ¥çœ‹ï¼ˆä¸æ˜¯ç™»å½•è´¦å·ï¼‰ã€‚\nå®žä½“å†Œæ¡ç ï¼šåœ¨ã€Œå›¾ä¹¦ç›®å½• â†’ å®žä½“å†Œç®¡ç†ã€ä¸­æŸ¥çœ‹ã€‚\nä¿å­˜æ—¶ä¼šæ£€æŸ¥èµ„æ ¼ã€å€Ÿé˜…ä¸Šé™ã€å®žä½“å†ŒçŠ¶æ€åŠé¢„çº¦é¡ºåºã€‚"));help->setWordWrap(true);layout->addWidget(help);
-    auto *form=new QFormLayout;auto *reader=new QLineEdit;reader->setObjectName("borrowReaderNoEdit");reader->setMaxLength(30);auto *barcode=new QLineEdit;barcode->setObjectName("borrowBarcodeEdit");barcode->setMaxLength(40);form->addRow(QString::fromUtf8("è¯»è€…ç¼–å·"),reader);form->addRow(QString::fromUtf8("å®žä½“å†Œæ¡ç "),barcode);layout->addLayout(form);
-    if(reservationId>0){setWindowTitle(QString::fromUtf8("é¢„çº¦å–ä¹¦"));reader->setText(readerNo);reader->setReadOnly(true);help->setText(QString::fromUtf8("è¯·æ ¸å¯¹è¯»è€…èº«ä»½ï¼Œå¡«å†™è¿™æœ¬é¢„çº¦å›¾ä¹¦çš„å®žä½“å†Œæ¡ç ã€‚\nç³»ç»Ÿå°†é‡æ–°æ£€æŸ¥é˜Ÿé¦–ã€å–ä¹¦æœŸé™å’Œå€Ÿé˜…èµ„æ ¼ã€‚"));}
+    setWindowTitle(QString::fromUtf8("°ìÀí½èÊé"));resize(540,310);
+    auto *layout=new QVBoxLayout(this);auto *help=new QLabel(QString::fromUtf8("¶ÁÕß±àºÅ£ºÔÚ¡¸¶ÁÕßÐÅÏ¢¡¹ÖÐ²é¿´£¨²»ÊÇµÇÂ¼ÕËºÅ£©¡£\nÊµÌå²áÌõÂë£ºÔÚ¡¸Í¼ÊéÄ¿Â¼ ¡ú ÊµÌå²á¹ÜÀí¡¹ÖÐ²é¿´¡£\n±£´æÊ±»á¼ì²é×Ê¸ñ¡¢½èÔÄÉÏÏÞ¡¢ÊµÌå²á×´Ì¬¼°Ô¤Ô¼Ë³Ðò¡£"));help->setWordWrap(true);layout->addWidget(help);
+    auto *form=new QFormLayout;auto *reader=new QLineEdit;reader->setObjectName("borrowReaderNoEdit");reader->setMaxLength(30);auto *barcode=new QLineEdit;barcode->setObjectName("borrowBarcodeEdit");barcode->setMaxLength(40);form->addRow(QString::fromUtf8("¶ÁÕß±àºÅ"),reader);form->addRow(QString::fromUtf8("ÊµÌå²áÌõÂë"),barcode);layout->addLayout(form);
+    if(reservationId>0){setWindowTitle(QString::fromUtf8("Ô¤Ô¼È¡Êé"));reader->setText(readerNo);reader->setReadOnly(true);help->setText(QString::fromUtf8("ÇëºË¶Ô¶ÁÕßÉí·Ý£¬ÌîÐ´Õâ±¾Ô¤Ô¼Í¼ÊéµÄÊµÌå²áÌõÂë¡£\nÏµÍ³½«ÖØÐÂ¼ì²é¶ÓÊ×¡¢È¡ÊéÆÚÏÞºÍ½èÔÄ×Ê¸ñ¡£"));}
     auto *error=new QLabel;error->setObjectName("borrowMessageLabel");error->setWordWrap(true);layout->addWidget(error);
-    auto *buttons=new QHBoxLayout;auto *save=new QPushButton(QString::fromUtf8("ç¡®è®¤å€Ÿä¹¦"));save->setObjectName("saveBorrowButton");auto *cancel=new QPushButton(QString::fromUtf8("å–æ¶ˆ"));buttons->addStretch();buttons->addWidget(save);buttons->addWidget(cancel);layout->addLayout(buttons);
-    if(reservationId>0)save->setText(QString::fromUtf8("ç¡®è®¤å–ä¹¦å¹¶å€Ÿå‡º"));
+    auto *buttons=new QHBoxLayout;auto *save=new QPushButton(QString::fromUtf8("È·ÈÏ½èÊé"));save->setObjectName("saveBorrowButton");auto *cancel=new QPushButton(QString::fromUtf8("È¡Ïû"));buttons->addStretch();buttons->addWidget(save);buttons->addWidget(cancel);layout->addLayout(buttons);
+    if(reservationId>0)save->setText(QString::fromUtf8("È·ÈÏÈ¡Êé²¢½è³ö"));
     connect(cancel,&QPushButton::clicked,this,&QDialog::reject);
     connect(save,&QPushButton::clicked,this,[=](){save->setEnabled(false);LoanService service(session);const auto result=reservationId>0?service.pickup(reservationId,barcode->text()):service.borrow(reader->text(),barcode->text());if(result.success){savedMessage=result.message;accept();}else{error->setText(result.message);save->setEnabled(true);}});
 }

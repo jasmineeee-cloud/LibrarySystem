@@ -1,17 +1,26 @@
+#include "audit.h"
 #include "revisionservice.h"
 #include <QSqlQuery>
 #include <QDate>
 
-RevisionResult RevisionService::markRead(qint64 id){QString error;if(!authorize(error)||m_session.isGuest())return {false,error.isEmpty()?"è¯·å…ˆç™»å½•ã€‚":error,0};QSqlQuery q(m_database.connection());q.prepare("UPDATE messages SET is_read=1 WHERE id=? AND user_id=?");q.addBindValue(id);q.addBindValue(m_session.userId);if(!q.exec())return {false,"æ ‡è®°å¤±è´¥ã€‚",0};return {true,"ä»…å°†è‡ªå·±çš„æ¶ˆæ¯æ ‡è®°ä¸ºå·²è¯»ã€‚",id};}
-RevisionResult RevisionService::lockOverdue(qint64 loanId){QString error;if(!authorize(error,true))return {false,error,0};QSqlQuery q(m_database.connection());q.prepare("UPDATE users u JOIN readers r ON r.user_id=u.id JOIN loans l ON l.reader_id=r.id SET u.status='disabled' WHERE l.id=? AND l.returned_at IS NULL AND l.due_at<NOW() AND u.role='reader'");q.addBindValue(loanId);if(!q.exec())return {false,"è´¦å·é”å®šå¤±è´¥ã€‚",0};return {true,"è¶…æœŸè¯»è€…è´¦å·å·²é”å®šï¼›å¯åœ¨è´¦å·ç»´æŠ¤ä¸­è§£é”ã€‚",loanId};}
+RevisionResult RevisionService::markRead(qint64 id){QString error;if(!authorize(error)||m_session.isGuest())return {false,error.isEmpty()?"ÇëÏÈµÇÂ¼¡£":error,0};QSqlQuery q(m_database.connection());q.prepare("UPDATE messages SET is_read=1 WHERE id=? AND user_id=?");q.addBindValue(id);q.addBindValue(m_session.userId);if(!q.exec())return {false,"±ê¼ÇÊ§°Ü¡£",0};return {true,"½ö½«×Ô¼ºµÄÏûÏ¢±ê¼ÇÎªÒÑ¶Á¡£",id};}
+RevisionResult RevisionService::lockOverdue(qint64 loanId){
+ QString error;if(!authorize(error,true))return {false,error,0};auto db=m_database.connection();
+ if(!Audit::consume(db,m_session,"account.lockoverdue",QString::number(loanId)))return {false,"ÇëÔÙ´ÎÑéÖ¤¹ÜÀíÔ±Éí·İ¡£",0};
+ if(!db.transaction())return {false,"ÎŞ·¨¿ªÊ¼²Ù×÷¡£",0};QSqlQuery q(db);
+ q.prepare("UPDATE users u JOIN readers r ON r.user_id=u.id JOIN loans l ON l.reader_id=r.id SET u.status='disabled' WHERE l.id=? AND l.returned_at IS NULL AND l.due_at<NOW() AND u.role='reader'");q.addBindValue(loanId);
+ if(!q.exec()||q.numRowsAffected()<1)return fail("ÕËºÅËø¶¨Ê§°Ü£¬¼ÇÂ¼²»ÊÇ³¬ÆÚÎ´»¹»òÕËºÅÒÑ¾­Ëø¶¨¡£");q.finish();
+ if(!Audit::append(db,m_session,"account.lockoverdue",QString::number(loanId))||!db.commit())return fail("Éó¼Æ»òÌá½»Ê§°Ü£¬²Ù×÷»Ø¹ö¡£");
+ return {true,"³¬ÆÚ¶ÁÕßÕËºÅÒÑËø¶¨£»¿ÉÔÚÕËºÅÎ¬»¤ÖĞ½âËø¡£",loanId};
+}
 TableData RevisionService::advancedCatalog(const QVariantMap &filter){
  QString error;if(!authorize(error))return {false,error,{},{}};
- QString sql="SELECT v.catalog_no,v.title,v.author,v.category,v.publisher,v.total_copies,v.available_copies,v.borrowed_copies,'åœ¨é¦†',b.price,b.publication_date,b.page_count,b.remarks FROM v_book_catalog v JOIN books b ON b.id=v.book_id WHERE v.status='active'";QList<QVariant> args;
+ QString sql="SELECT v.catalog_no,v.title,v.author,v.category,v.publisher,v.total_copies,v.available_copies,v.borrowed_copies,'ÔÚ¹İ',b.price,b.publication_date,b.page_count,b.remarks FROM v_book_catalog v JOIN books b ON b.id=v.book_id WHERE v.status='active'";QList<QVariant> args;
  const auto keyword=filter.value("keyword").toString().trimmed();if(!keyword.isEmpty()){sql+=" AND (v.title LIKE ? OR v.catalog_no LIKE ? OR v.author LIKE ? OR b.keywords LIKE ?)";for(int i=0;i<4;++i)args<<"%"+keyword+"%";}
  for(const auto &key:QStringList{"publisher","category"})if(!filter.value(key).toString().trimmed().isEmpty()){sql+=" AND v."+key+" LIKE ?";args<<"%"+filter.value(key).toString().trimmed()+"%";}
  bool hasMin=!filter.value("min_price").toString().isEmpty(),hasMax=!filter.value("max_price").toString().isEmpty();double min=0,max=0;bool ok=true;
- if(hasMin){min=filter.value("min_price").toString().toDouble(&ok);if(!ok||min<0)return {false,"æœ€ä½ä»·æ ¼æ— æ•ˆã€‚",{},{}};sql+=" AND b.price>=?";args<<QString::number(min,'f',2);}
- if(hasMax){max=filter.value("max_price").toString().toDouble(&ok);if(!ok||max<0|| (hasMin&&min>max))return {false,"æœ€é«˜ä»·æ ¼æ— æ•ˆæˆ–å°äºæœ€ä½ä»·æ ¼ã€‚",{},{}};sql+=" AND b.price<=?";args<<QString::number(max,'f',2);}
- const auto start=filter.value("published_from").toString(),end=filter.value("published_to").toString();if(!start.isEmpty()||!end.isEmpty()){auto from=QDate::fromString(start,Qt::ISODate),to=QDate::fromString(end,Qt::ISODate);if(!from.isValid()||!to.isValid()||from>to)return {false,"å‡ºç‰ˆæ—¥æœŸè¯·å¡«å†™æœ‰æ•ˆçš„èµ·æ­¢ yyyy-MM-ddã€‚",{},{}};sql+=" AND b.publication_date>=? AND b.publication_date<=?";args<<from<<to;}
- return query(sql+" ORDER BY v.book_id",{"å›¾ä¹¦ç¼–å·","ä¹¦å","ä½œè€…","åˆ†ç±»","å‡ºç‰ˆç¤¾","ç™»è®°å†Œæ•°","å¯å€Ÿå†Œæ•°","å€Ÿå‡ºå†Œæ•°","çŠ¶æ€","ä»·æ ¼ï¼ˆå…ƒï¼‰","å‡ºç‰ˆæ—¥æœŸ","é¡µæ•°","å¤‡æ³¨"},args);
+ if(hasMin){min=filter.value("min_price").toString().toDouble(&ok);if(!ok||min<0)return {false,"×îµÍ¼Û¸ñÎŞĞ§¡£",{},{}};sql+=" AND b.price>=?";args<<QString::number(min,'f',2);}
+ if(hasMax){max=filter.value("max_price").toString().toDouble(&ok);if(!ok||max<0|| (hasMin&&min>max))return {false,"×î¸ß¼Û¸ñÎŞĞ§»òĞ¡ÓÚ×îµÍ¼Û¸ñ¡£",{},{}};sql+=" AND b.price<=?";args<<QString::number(max,'f',2);}
+ const auto start=filter.value("published_from").toString(),end=filter.value("published_to").toString();if(!start.isEmpty()||!end.isEmpty()){auto from=QDate::fromString(start,Qt::ISODate),to=QDate::fromString(end,Qt::ISODate);if(!from.isValid()||!to.isValid()||from>to)return {false,"³ö°æÈÕÆÚÇëÌîĞ´ÓĞĞ§µÄÆğÖ¹ yyyy-MM-dd¡£",{},{}};sql+=" AND b.publication_date>=? AND b.publication_date<=?";args<<from<<to;}
+ return query(sql+" ORDER BY v.book_id",{"Í¼Êé±àºÅ","ÊéÃû","×÷Õß","·ÖÀà","³ö°æÉç","µÇ¼Ç²áÊı","¿É½è²áÊı","½è³ö²áÊı","×´Ì¬","¼Û¸ñ£¨Ôª£©","³ö°æÈÕÆÚ","Ò³Êı","±¸×¢"},args);
 }

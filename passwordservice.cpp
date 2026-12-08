@@ -1,35 +1,37 @@
+#include "audit.h"
 #include "authservice.h"
 #include <QSqlQuery>
 #include <QRegularExpression>
 #include <QDate>
 
 PasswordResult AuthService::changePassword(const Session &session,const QString &oldPassword,const QString &newPassword,const QString &confirmation){
-    if(oldPassword.isEmpty()||oldPassword.size()>256)return {false,QString::fromUtf8("è¯·è¾“å…¥åŸå¯†ç ã€‚")};
-    if(newPassword!=confirmation)return {false,QString::fromUtf8("ä¸¤æ¬¡è¾“å…¥çš„æ–°å¯†ç ä¸ä¸€è‡´ã€‚")};
-    if(newPassword.size()<8||newPassword.size()>128||!QRegularExpression("[A-Za-z]").match(newPassword).hasMatch()||!QRegularExpression("[0-9]").match(newPassword).hasMatch())return {false,QString::fromUtf8("æ–°å¯†ç éœ€ä¸º 8ï½128 ä½ï¼ŒåŒæ—¶åŒ…å«è‹±æ–‡å­—æ¯å’Œæ•°å­—ã€‚")};
-    if(newPassword==oldPassword)return {false,QString::fromUtf8("æ–°å¯†ç ä¸èƒ½ä¸åŸå¯†ç ç›¸åŒã€‚")};
+    if(oldPassword.isEmpty()||oldPassword.size()>256)return {false,QString::fromUtf8("ÇëÊäÈëÔ­ÃÜÂë¡£")};
+    if(newPassword!=confirmation)return {false,QString::fromUtf8("Á½´ÎÊäÈëµÄĞÂÃÜÂë²»Ò»ÖÂ¡£")};
+    if(newPassword.size()<8||newPassword.size()>128||!QRegularExpression("[A-Za-z]").match(newPassword).hasMatch()||!QRegularExpression("[0-9]").match(newPassword).hasMatch())return {false,QString::fromUtf8("ĞÂÃÜÂëĞèÎª 8¡«128 Î»£¬Í¬Ê±°üº¬Ó¢ÎÄ×ÖÄ¸ºÍÊı×Ö¡£")};
+    if(newPassword==oldPassword)return {false,QString::fromUtf8("ĞÂÃÜÂë²»ÄÜÓëÔ­ÃÜÂëÏàÍ¬¡£")};
     Database database;QString error;if(!database.open(&error))return {false,error};auto db=database.connection();QSqlQuery q(db);
     q.prepare("SELECT password_hash,role,status FROM users WHERE id=?");q.addBindValue(session.userId);
-    if(!q.exec()||!q.next()||q.value(1).toString()!=session.role||q.value(2).toString()!="active"||(session.role!="admin"&&session.role!="reader"))return {false,QString::fromUtf8("è´¦å·æƒé™å·²å¤±æ•ˆï¼Œè¯·é‡æ–°ç™»å½•ã€‚")};
+    if(!q.exec()||!q.next()||q.value(1).toString()!=session.role||q.value(2).toString()!="active"||(session.role!="admin"&&session.role!="reader"))return {false,QString::fromUtf8("ÕËºÅÈ¨ÏŞÒÑÊ§Ğ§£¬ÇëÖØĞÂµÇÂ¼¡£")};
     const QString previousHash=q.value(0).toString();
     q.finish();
-    if(!verifyPassword(oldPassword,previousHash))return {false,QString::fromUtf8("åŸå¯†ç ä¸æ­£ç¡®ï¼Œæœªä¿®æ”¹å¯†ç ã€‚")};
+    if(!verifyPassword(oldPassword,previousHash))return {false,QString::fromUtf8("Ô­ÃÜÂë²»ÕıÈ·£¬Î´ĞŞ¸ÄÃÜÂë¡£")};
     // Expensive hashing runs before taking database locks, on the dialog's worker thread.
-    const auto replacement=hashPassword(newPassword);if(replacement.isEmpty())return {false,QString::fromUtf8("å¯†ç å¤„ç†å¤±è´¥ï¼Œè¯·é‡è¯•ã€‚")};
-    if(!db.transaction())return {false,QString::fromUtf8("æ— æ³•å¼€å§‹ä¿å­˜ï¼Œè¯·é‡è¯•ã€‚")};
+    const auto replacement=hashPassword(newPassword);if(replacement.isEmpty())return {false,QString::fromUtf8("ÃÜÂë´¦ÀíÊ§°Ü£¬ÇëÖØÊÔ¡£")};
+    if(!db.transaction())return {false,QString::fromUtf8("ÎŞ·¨¿ªÊ¼±£´æ£¬ÇëÖØÊÔ¡£")};
     auto fail=[&](const QString &message)->PasswordResult{db.rollback();return {false,message};};
     q.prepare("SELECT password_hash,role,status FROM users WHERE id=? FOR UPDATE");q.addBindValue(session.userId);
-    if(!q.exec()||!q.next()||q.value(1).toString()!=session.role||q.value(2).toString()!="active")return fail(QString::fromUtf8("è´¦å·æƒé™å·²å¤±æ•ˆï¼Œè¯·é‡æ–°ç™»å½•ã€‚"));
-    if(q.value(0).toString()!=previousHash)return fail(QString::fromUtf8("å¯†ç å·²è¢«å¦ä¸€ä¸ªæ“ä½œä¿®æ”¹ï¼Œè¯·é‡æ–°ç™»å½•åå†è¯•ã€‚"));
+    if(!q.exec()||!q.next()||q.value(1).toString()!=session.role||q.value(2).toString()!="active")return fail(QString::fromUtf8("ÕËºÅÈ¨ÏŞÒÑÊ§Ğ§£¬ÇëÖØĞÂµÇÂ¼¡£"));
+    if(q.value(0).toString()!=previousHash)return fail(QString::fromUtf8("ÃÜÂëÒÑ±»ÁíÒ»¸ö²Ù×÷ĞŞ¸Ä£¬ÇëÖØĞÂµÇÂ¼ºóÔÙÊÔ¡£"));
     q.finish();
     if(!session.isAdmin()){
         q.prepare("SELECT id,status,valid_until,CURRENT_DATE() FROM readers WHERE user_id=? FOR SHARE");q.addBindValue(session.userId);
-        if(!q.exec()||!q.next()||q.value(0).toLongLong()!=session.readerId||(q.value(1).toString()!="active"&&q.value(1).toString()!="suspended")||q.value(2).toDate()<q.value(3).toDate())return fail(QString::fromUtf8("è¯»è€…èº«ä»½æˆ–æœ‰æ•ˆæœŸå·²å¤±æ•ˆï¼Œè¯·è”ç³»ç®¡ç†å‘˜ã€‚"));
+        if(!q.exec()||!q.next()||q.value(0).toLongLong()!=session.readerId||(q.value(1).toString()!="active"&&q.value(1).toString()!="suspended")||q.value(2).toDate()<q.value(3).toDate())return fail(QString::fromUtf8("¶ÁÕßÉí·İ»òÓĞĞ§ÆÚÒÑÊ§Ğ§£¬ÇëÁªÏµ¹ÜÀíÔ±¡£"));
     q.finish();
     }
     q.prepare("UPDATE users SET password_hash=? WHERE id=? AND password_hash=?");q.addBindValue(replacement);q.addBindValue(session.userId);q.addBindValue(previousHash);
-    if(!q.exec()||q.numRowsAffected()!=1)return fail(QString::fromUtf8("å¯†ç æœªä¿å­˜ï¼Œè¯·é‡æ–°ç™»å½•åç¡®è®¤ã€‚"));
+    if(!q.exec()||q.numRowsAffected()!=1)return fail(QString::fromUtf8("ÃÜÂëÎ´±£´æ£¬ÇëÖØĞÂµÇÂ¼ºóÈ·ÈÏ¡£"));
     q.finish();
-    if(!db.commit())return fail(QString::fromUtf8("æäº¤å¤±è´¥ï¼Œè¯·é‡æ–°ç™»å½•ç¡®è®¤å¯†ç ã€‚"));
-    return {true,QString::fromUtf8("å¯†ç ä¿®æ”¹æˆåŠŸï¼Œè¯·ä½¿ç”¨æ–°å¯†ç é‡æ–°ç™»å½•ã€‚")};
+    if(!Audit::append(db,session,"password.change",QString::number(session.userId)))return fail("Éó¼ÆÎ´ÆôÓÃ»òĞ´ÈëÊ§°Ü£¬²Ù×÷»Ø¹ö¡£");
+    if(!db.commit())return fail(QString::fromUtf8("Ìá½»Ê§°Ü£¬ÇëÖØĞÂµÇÂ¼È·ÈÏÃÜÂë¡£"));
+    return {true,QString::fromUtf8("ÃÜÂëĞŞ¸Ä³É¹¦£¬ÇëÊ¹ÓÃĞÂÃÜÂëÖØĞÂµÇÂ¼¡£")};
 }

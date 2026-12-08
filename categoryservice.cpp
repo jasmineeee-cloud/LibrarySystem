@@ -1,3 +1,4 @@
+#include "audit.h"
 #include "categoryservice.h"
 #include <QSqlQuery>
 #include <QSqlError>
@@ -5,59 +6,59 @@
 
 namespace {
 QString failure(const QSqlQuery &q){
-    if(q.lastError().nativeErrorCode().contains("1062"))return QString::fromUtf8("åˆ†ç±»åç§°å·²ç»å­˜åœ¨ï¼Œè¯·ä½¿ç”¨å…¶ä»–åç§°ã€‚");
-    if(q.lastError().nativeErrorCode().contains("1451"))return QString::fromUtf8("ä»æœ‰å›¾ä¹¦ä½¿ç”¨æ­¤åˆ†ç±»ï¼Œä¸èƒ½åˆ é™¤ï¼›å·²æ³¨é”€å›¾ä¹¦ä¹Ÿéœ€è¦ä¿ç•™å…³è”ã€‚");
-    return QString::fromUtf8("åˆ†ç±»æ“ä½œæœªä¿å­˜ï¼Œè¯·åˆ·æ–°åé‡è¯•ã€‚");
+    if(q.lastError().nativeErrorCode().contains("1062"))return QString::fromUtf8("·ÖÀàÃû³ÆÒÑ¾­´æÔÚ£¬ÇëÊ¹ÓÃÆäËûÃû³Æ¡£");
+    if(q.lastError().nativeErrorCode().contains("1451"))return QString::fromUtf8("ÈÔÓĞÍ¼ÊéÊ¹ÓÃ´Ë·ÖÀà£¬²»ÄÜÉ¾³ı£»ÒÑ×¢ÏúÍ¼ÊéÒ²ĞèÒª±£Áô¹ØÁª¡£");
+    return QString::fromUtf8("·ÖÀà²Ù×÷Î´±£´æ£¬ÇëË¢ĞÂºóÖØÊÔ¡£");
 }
 }
 bool CategoryService::begin(QString &error){
     if(!m_database.open(&error))return false;
-    if(!m_session.isAdmin()){error=QString::fromUtf8("åªæœ‰ç®¡ç†å‘˜å¯ä»¥ç®¡ç†å›¾ä¹¦åˆ†ç±»ã€‚");return false;}
-    auto db=m_database.connection();if(!db.transaction()){error=QString::fromUtf8("æ— æ³•å¼€å§‹ä¿å­˜ï¼Œè¯·é‡è¯•ã€‚");return false;}
-    QSqlQuery q(db);if(!q.exec("SELECT version FROM schema_info WHERE id=1 FOR UPDATE")||!q.next()){db.rollback();error="æ— æ³•é”å®šç®¡ç†æ“ä½œã€‚";return false;}q.finish();q.prepare("SELECT role,status FROM users WHERE id=? FOR SHARE");q.addBindValue(m_session.userId);
-    if(!q.exec()||!q.next()||q.value(0).toString()!="admin"||q.value(1).toString()!="active"){db.rollback();error=QString::fromUtf8("ç®¡ç†å‘˜æƒé™å·²å¤±æ•ˆï¼Œè¯·é‡æ–°ç™»å½•ã€‚");return false;}q.finish();
+    if(!m_session.isAdmin()){error=QString::fromUtf8("Ö»ÓĞ¹ÜÀíÔ±¿ÉÒÔ¹ÜÀíÍ¼Êé·ÖÀà¡£");return false;}
+    auto db=m_database.connection();if(!db.transaction()){error=QString::fromUtf8("ÎŞ·¨¿ªÊ¼±£´æ£¬ÇëÖØÊÔ¡£");return false;}
+    QSqlQuery q(db);if(!q.exec("SELECT version FROM schema_info WHERE id=1 FOR UPDATE")||!q.next()){db.rollback();error="ÎŞ·¨Ëø¶¨¹ÜÀí²Ù×÷¡£";return false;}q.finish();q.prepare("SELECT role,status FROM users WHERE id=? FOR SHARE");q.addBindValue(m_session.userId);
+    if(!q.exec()||!q.next()||q.value(0).toString()!="admin"||q.value(1).toString()!="active"){db.rollback();error=QString::fromUtf8("¹ÜÀíÔ±È¨ÏŞÒÑÊ§Ğ§£¬ÇëÖØĞÂµÇÂ¼¡£");return false;}q.finish();
     // The original category ID column is not auto-increment. Serialize ID allocation
     // with the existing schema marker; no schema change or rebuild is needed.
-    if(!q.exec("SELECT version FROM schema_info WHERE id=1 FOR UPDATE")||!q.next()){db.rollback();error=QString::fromUtf8("æ— æ³•é”å®šåˆ†ç±»ç¼–å·ï¼Œè¯·é‡è¯•ã€‚");return false;}
+    if(!q.exec("SELECT version FROM schema_info WHERE id=1 FOR UPDATE")||!q.next()){db.rollback();error=QString::fromUtf8("ÎŞ·¨Ëø¶¨·ÖÀà±àºÅ£¬ÇëÖØÊÔ¡£");return false;}
     return true;
 }
 CategoryResult CategoryService::fail(const QString &message){m_database.connection().rollback();return {false,message,0};}
-CategoryResult CategoryService::commit(qint64 id,const QString &message){if(!m_database.connection().commit())return fail(QString::fromUtf8("æäº¤æœªå®Œæˆï¼Œè¯·åˆ·æ–°ç¡®è®¤ã€‚"));return {true,message,id};}
+CategoryResult CategoryService::commit(qint64 id,const QString &message){if(!Audit::append(m_database.connection(),m_session,"category.write",QString::number(id)))return fail("Éó¼ÆÎ´ÆôÓÃ»òĞ´ÈëÊ§°Ü£¬²Ù×÷»Ø¹ö¡£");if(!m_database.connection().commit())return fail(QString::fromUtf8("Ìá½»Î´Íê³É£¬ÇëË¢ĞÂÈ·ÈÏ¡£"));return {true,message,id};}
 CategoryResult CategoryService::save(qint64 id,const QString &input){
-    const auto name=input.trimmed();if(name.isEmpty()||name.size()>50)return {false,QString::fromUtf8("åˆ†ç±»åç§°éœ€ä¸º 1ï½50 ä¸ªå­—ç¬¦ï¼Œä¸èƒ½åªå¡«ç©ºæ ¼ã€‚"),0};
-    if(id<0)return {false,QString::fromUtf8("åˆ†ç±»ç¼–å·æ— æ•ˆã€‚"),0};
+    const auto name=input.trimmed();if(name.isEmpty()||name.size()>50)return {false,QString::fromUtf8("·ÖÀàÃû³ÆĞèÎª 1¡«50 ¸ö×Ö·û£¬²»ÄÜÖ»Ìî¿Õ¸ñ¡£"),0};
+    if(id<0)return {false,QString::fromUtf8("·ÖÀà±àºÅÎŞĞ§¡£"),0};
     QString error;if(!begin(error))return {false,error,0};QSqlQuery q(m_database.connection());
     const bool create=id==0;
     if(create){
         if(!q.exec("SELECT id FROM book_categories ORDER BY id DESC LIMIT 1 FOR UPDATE"))return fail(failure(q));
         id=q.next()?q.value(0).toLongLong()+1:1;
     q.finish();
-        if(id>std::numeric_limits<int>::max())return fail(QString::fromUtf8("åˆ†ç±»ç¼–å·å·²ç”¨å°½ï¼Œè¯·è”ç³»ç®¡ç†å‘˜ã€‚"));
+        if(id>std::numeric_limits<int>::max())return fail(QString::fromUtf8("·ÖÀà±àºÅÒÑÓÃ¾¡£¬ÇëÁªÏµ¹ÜÀíÔ±¡£"));
         q.prepare("INSERT INTO book_categories(id,name) VALUES(?,?)");q.addBindValue(id);q.addBindValue(name);
     }else{
         q.prepare("SELECT id FROM book_categories WHERE id=? FOR UPDATE");q.addBindValue(id);
-        if(!q.exec()||!q.next())return fail(QString::fromUtf8("åˆ†ç±»å·²ä¸å­˜åœ¨ï¼Œè¯·åˆ·æ–°åˆ—è¡¨ã€‚"));
+        if(!q.exec()||!q.next())return fail(QString::fromUtf8("·ÖÀàÒÑ²»´æÔÚ£¬ÇëË¢ĞÂÁĞ±í¡£"));
     q.finish();
         q.prepare("UPDATE book_categories SET name=? WHERE id=?");q.addBindValue(name);q.addBindValue(id);
     }
     if(!q.exec())return fail(failure(q));
     q.finish();
-    return commit(id,create?QString::fromUtf8("åˆ†ç±»æ–°å¢æˆåŠŸï¼Œç™»è®°å›¾ä¹¦æ—¶å³å¯é€‰æ‹©ã€‚"):QString::fromUtf8("åˆ†ç±»åç§°å·²æ›´æ–°ï¼Œç›¸å…³å›¾ä¹¦ä¼šæ˜¾ç¤ºæ–°åç§°ã€‚"));
+    return commit(id,create?QString::fromUtf8("·ÖÀàĞÂÔö³É¹¦£¬µÇ¼ÇÍ¼ÊéÊ±¼´¿ÉÑ¡Ôñ¡£"):QString::fromUtf8("·ÖÀàÃû³ÆÒÑ¸üĞÂ£¬Ïà¹ØÍ¼Êé»áÏÔÊ¾ĞÂÃû³Æ¡£"));
 }
 CategoryResult CategoryService::remove(qint64 id){
-    if(id<=0)return {false,QString::fromUtf8("è¯·å…ˆé€‰ä¸­åˆ†ç±»ã€‚"),0};
+    if(id<=0)return {false,QString::fromUtf8("ÇëÏÈÑ¡ÖĞ·ÖÀà¡£"),0};
     QString error;if(!begin(error))return {false,error,0};QSqlQuery q(m_database.connection());
     q.prepare("SELECT id FROM book_categories WHERE id=? FOR UPDATE");q.addBindValue(id);
-    if(!q.exec()||!q.next())return fail(QString::fromUtf8("åˆ†ç±»å·²ä¸å­˜åœ¨ï¼Œè¯·åˆ·æ–°åˆ—è¡¨ã€‚"));
+    if(!q.exec()||!q.next())return fail(QString::fromUtf8("·ÖÀàÒÑ²»´æÔÚ£¬ÇëË¢ĞÂÁĞ±í¡£"));
     q.finish();
     // Avoid locking books after the category: book editing locks in the opposite
     // order. The FK is the final guard if a concurrent insert committed meanwhile.
     q.prepare("SELECT id FROM books WHERE category_id=? LIMIT 1");q.addBindValue(id);
     if(!q.exec())return fail(failure(q));
-    if(q.next())return fail(QString::fromUtf8("ä»æœ‰å›¾ä¹¦ä½¿ç”¨æ­¤åˆ†ç±»ï¼Œä¸èƒ½åˆ é™¤ï¼›å·²æ³¨é”€å›¾ä¹¦ä¹Ÿéœ€è¦ä¿ç•™å…³è”ã€‚"));
+    if(q.next())return fail(QString::fromUtf8("ÈÔÓĞÍ¼ÊéÊ¹ÓÃ´Ë·ÖÀà£¬²»ÄÜÉ¾³ı£»ÒÑ×¢ÏúÍ¼ÊéÒ²ĞèÒª±£Áô¹ØÁª¡£"));
     q.finish();
     q.prepare("DELETE FROM book_categories WHERE id=?");q.addBindValue(id);
     if(!q.exec()||q.numRowsAffected()!=1)return fail(failure(q));
     q.finish();
-    return commit(id,QString::fromUtf8("æœªä½¿ç”¨çš„åˆ†ç±»å·²åˆ é™¤ã€‚"));
+    return commit(id,QString::fromUtf8("Î´Ê¹ÓÃµÄ·ÖÀàÒÑÉ¾³ı¡£"));
 }
