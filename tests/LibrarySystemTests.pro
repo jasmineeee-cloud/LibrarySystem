@@ -3,79 +3,78 @@ CONFIG += console c++17
 TEMPLATE = app
 TARGET = LibrarySystemTests
 INCLUDEPATH += ..
-SOURCES += main.cpp booktests.cpp ../database.cpp ../authservice.cpp ../dataservice.cpp ../loginwindow.cpp ../mainwindow.cpp ../theme.cpp ../bookservice.cpp ../bookdialogs.cpp
-HEADERS += ../database.h ../authservice.h ../dataservice.h ../session.h ../loginwindow.h ../mainwindow.h ../theme.h ../bookservice.h ../bookdialogs.h
-FORMS += ../loginwindow.ui ../mainwindow.ui
+SOURCES += main.cpp booktests.cpp ../src/core/database.cpp ../src/core/authservice.cpp ../src/services/dataservice.cpp ../src/ui/loginwindow.cpp ../src/ui/mainwindow.cpp ../src/ui/theme.cpp ../src/services/bookservice.cpp ../src/ui/bookdialogs.cpp
+HEADERS += ../src/core/database.h ../src/core/authservice.h ../src/services/dataservice.h ../src/core/session.h ../src/ui/loginwindow.h ../src/ui/mainwindow.h ../src/ui/theme.h ../src/services/bookservice.h ../src/ui/bookdialogs.h
+FORMS += ../src/ui/loginwindow.ui ../src/ui/mainwindow.ui
 
-SOURCES += ../readerservice.cpp ../readerdialog.cpp
+SOURCES += ../src/services/readerservice.cpp ../src/ui/readerdialog.cpp
 SOURCES += readertests.cpp
-HEADERS += ../readerservice.h ../readerdialog.h
+HEADERS += ../src/services/readerservice.h ../src/ui/readerdialog.h
 
-SOURCES += ../loanservice.cpp ../loandialog.cpp
-HEADERS += ../loanservice.h ../loandialog.h
+SOURCES += ../src/services/loanservice.cpp ../src/ui/loandialog.cpp
+HEADERS += ../src/services/loanservice.h ../src/ui/loandialog.h
 
 SOURCES += loantests.cpp
 HEADERS += loantests.h
 
-SOURCES += ../circulationservice.cpp
-HEADERS += ../circulationservice.h
+SOURCES += ../src/services/circulationservice.cpp
+HEADERS += ../src/services/circulationservice.h
 
 SOURCES += circulationtests.cpp
 HEADERS += circulationtests.h
 
-SOURCES += ../dataservice_report.cpp
 
 SOURCES += reporttests.cpp
 HEADERS += reporttests.h
 
-SOURCES += ../passwordservice.cpp ../categoryservice.cpp ../managementdialogs.cpp
-HEADERS += ../categoryservice.h ../managementdialogs.h
+SOURCES += ../src/services/categoryservice.cpp ../src/ui/managementdialogs.cpp
+HEADERS += ../src/services/categoryservice.h ../src/ui/managementdialogs.h
 
 SOURCES += managementtests.cpp
 HEADERS += managementtests.h
 
-SOURCES += ../schema_upgrade.cpp
-HEADERS += ../schema_upgrade.h
+SOURCES += ../src/core/schema_upgrade.cpp
+HEADERS += ../src/core/schema_upgrade.h
 
-SOURCES += ../revisionservice.cpp ../revisionqueries.cpp ../revisionui.cpp
-HEADERS += ../revisionservice.h ../revisionui.h
+SOURCES += ../src/services/revisionservice.cpp ../src/ui/revisionui.cpp
+HEADERS += ../src/services/revisionservice.h ../src/ui/revisionui.h
 
 SOURCES += revisiontests.cpp
 HEADERS += revisiontests.h
 
-SOURCES += ../connectionsettings.cpp ../connectiondialog.cpp
-HEADERS += ../connectionsettings.h ../connectiondialog.h
+SOURCES += ../src/core/connectionsettings.cpp ../src/ui/connectiondialog.cpp
+HEADERS += ../src/core/connectionsettings.h ../src/ui/connectiondialog.h
 
-SOURCES += ../applog.cpp
-HEADERS += ../applog.h
+SOURCES += ../src/core/applog.cpp
+HEADERS += ../src/core/applog.h
 
-SOURCES += ../backupservice.cpp ../backupdialog.cpp
-HEADERS += ../backupservice.h ../backupdialog.h
+SOURCES += ../src/backup/backupservice.cpp ../src/backup/backupdialog.cpp
+HEADERS += ../src/backup/backupservice.h ../src/backup/backupdialog.h
 RESOURCES += ../backup.qrc
-SOURCES += ../mainwindow_books.cpp ../mainwindow_readers.cpp ../mainwindow_loans.cpp ../mainwindow_management.cpp ../mainwindow_reports.cpp ../mainwindow_details.cpp
+SOURCES += ../src/ui/mainwindow_actions.cpp ../src/ui/mainwindow_views.cpp
 
 SOURCES += reliabilitytests.cpp
 HEADERS += reliabilitytests.h
 
 QT += printsupport
-SOURCES += ../reportexport.cpp ../mainwindow_export.cpp
-HEADERS += ../reportexport.h
+SOURCES += ../src/analytics/reportexport.cpp
+HEADERS += ../src/analytics/reportexport.h
 
 SOURCES += exporttests.cpp
 HEADERS += exporttests.h
 
-SOURCES += ../audit.cpp ../auditui.cpp
-HEADERS += ../audit.h ../auditui.h ../asyncquery.h
+SOURCES += ../src/core/audit.cpp ../src/ui/auditui.cpp
+HEADERS += ../src/core/audit.h ../src/ui/auditui.h ../src/core/asyncquery.h
 
-SOURCES += ../recommendationservice.cpp ../readingdiscovery.cpp
-HEADERS += ../recommendationservice.h ../readingdiscovery.h
+SOURCES += ../src/recommendation/recommendationservice.cpp ../src/recommendation/readingdiscovery.cpp
+HEADERS += ../src/recommendation/recommendationservice.h ../src/recommendation/readingdiscovery.h
 
-SOURCES += ../demandservice.cpp ../demanddialog.cpp
-HEADERS += ../demandservice.h ../demanddialog.h
+SOURCES += ../src/analytics/demandservice.cpp ../src/analytics/demanddialog.cpp
+HEADERS += ../src/analytics/demandservice.h ../src/analytics/demanddialog.h
 
-SOURCES += ../dashboardservice.cpp ../dashboardwidget.cpp ../mainwindow_dashboard.cpp
-HEADERS += ../dashboardservice.h ../dashboardwidget.h
+SOURCES += ../src/services/dashboardservice.cpp ../src/ui/dashboardwidget.cpp ../src/ui/mainwindow_dashboard.cpp
+HEADERS += ../src/services/dashboardservice.h ../src/ui/dashboardwidget.h
 
-SOURCES += ../navigationgroups.cpp
-HEADERS += ../navigationgroups.h
+SOURCES += ../src/ui/navigationgroups.cpp
+HEADERS += ../src/ui/navigationgroups.h
 include(../scripts/source_encoding.pri)

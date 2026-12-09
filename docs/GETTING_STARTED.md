@@ -1,90 +1,96 @@
-# 从源码运行
+# 从零准备环境并运行
 
-[项目首页](../README.md) · [文档目录](INDEX.md)
+[项目首页](../README.md) · [文档中心](INDEX.md)
 
-## 1 准备环境
+## 1. 准备依赖
 
-本机验证使用Windows、Qt 6.12.0、MinGW 64位与C++17。Qt需要桌面Kit、编译器与Creator，工程依赖Widgets、SQL、Network、Concurrent模块。
+| 依赖 | 用途与要求 |
+| --- | --- |
+| Windows x64 | 当前支持的桌面环境 |
+| Qt 6 + MinGW 64 位 Kit | 本机验证 Qt 6.12.0、MinGW 13.1；云端配置 Qt 6.8.3，首次结果须看 Actions |
+| Qt 模块 | Widgets、SQL、Network、Concurrent、PrintSupport；测试工程还需 Qt Test |
+| Python 3.9+ | qmake 调用编码转换脚本，需在 PATH 中能执行 python；运行已打包 exe 不需要 |
+| MySQL 8 | 兼容 utf8mb4_0900_ai_ci、FOR SHARE 等 SQL；本机验证服务器 8.0.18 |
+| 64 位 MySQL Connector/ODBC | 程序使用 QODBC；测试脚本使用 MySQL ODBC 8.0 Unicode Driver |
 
-另需MySQL 8兼容环境及64位MySQL Connector/ODBC。安装MySQL不等于已经安装ODBC驱动。本文针对Windows，未声称通过其他系统验证。
+只下载源码不会自动安装以上依赖。项目使用 qmake，入口是 LibrarySystem.pro。
 
-获取仓库：
+## 2. 检查工具路径
 
-```text
-https://github.com/jasmineeee-cloud/LibrarySystem.git
+仓库根目录执行：
+
+```powershell
+.\scripts\check-environment.ps1 -Database
 ```
 
-ZIP下载后先完整解压，建议放在英文路径，例如D:/Projects/LibrarySystem。
+此命令只检查工具、Qt 模块和驱动，不连接或修改数据库。构建工具路径按“命令参数 → 环境变量 → tools.local.json → PATH → 常见安装目录”查找。Windows PowerShell 如提示禁止执行脚本，可在本次进程运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-environment.ps1 -Database`，不用更改系统永久策略。
 
-## 2 初始化新的演示环境
+找不到工具时复制根目录 tools.example.json 为 tools.local.json，填写实际路径，例如 QtRoot 指向包含 bin 的 mingw_64 目录，CompilerRoot 指向包含 bin 的 MinGW 目录，MySqlBin 直接指向含 mysqld.exe 的 bin 目录。示例路径不是本机安装命令。
 
-1.1.0可在登录页配置DSN和库名，旧默认值仍为LibraryDSN和library_db。随附SQL默认创建library_db；若要建立另一名称的新空库，先在两份SQL的副本中统一修改库名，再在连接设置中选同一个库。不要导入覆盖已有数据。
+也可以单次指定：
 
-在MySQL Workbench打开自己的测试连接，通过File → Open SQL Script依次打开执行：
+```powershell
+.\scriptsuild.ps1 -QtRoot 'D:/Qt/6.12.0/mingw_64' -CompilerRoot 'D:/Qt/Tools/mingw1310_64'
+```
 
-1. [00_schema_v2.sql](../database/00_schema_v2.sql)：结构、约束及视图。
-2. [01_demo_data.sql](../database/01_demo_data.sql)：虚构图书、读者、演示账号及业务数据。
+环境变量分别为 LIBRARY_QT_ROOT、LIBRARY_COMPILER_ROOT、LIBRARY_MYSQL_BIN。tools.local.json 仅保存工具路径，不填密码，已被 Git 忽略。
 
-两个脚本用于首次空环境初始化，不能反复当成更新脚本执行。第二份依赖第一份；表已存在时先核对连接和执行状态，不要直接删表重试。
+## 3. 创建独立演示数据库
 
-运行只读语句核对：
+在 MySQL Workbench 打开自己的测试连接，按顺序打开并执行：
+
+1. [00_schema_v2.sql](../database/00_schema_v2.sql)：创建 library_db、表、约束、视图和审计表。
+2. [01_demo_data.sql](../database/01_demo_data.sql)：虚构书目、实体册、读者与演示账号。
+3. [02_reading_discovery.sql](../database/02_reading_discovery.sql)：可选阅读推荐表；执行前选中 library_db 为默认库。
+
+这些步骤用于新的演示环境。已有业务库不要重复初始化或删表重试；如需另一库名，应在前两份 SQL 的本地副本中统一修改，再选择同名库。旧库升级与推荐模块启用按对应功能指南处理。
 
 ```sql
-SELECT version FROM library_db.schema_info WHERE id = 1;
-SELECT COUNT(*) AS book_count FROM library_db.books;
-SELECT COUNT(*) AS copy_count FROM library_db.book_copies;
+SELECT version FROM library_db.schema_info WHERE id=1;
+SELECT COUNT(*) FROM library_db.books;
+SELECT COUNT(*) FROM library_db.book_copies;
 ```
 
-完整导入后，结构版本应为2，初始书目10条、实体册30条。测试后数量可能变化。样例日期相对导入当天生成，逾期金额随时间变化。
+新样例结构版本为 2、书目 10 条、实体册 30 条，操作后数量可能变化。
 
-## 3 配置ODBC
+## 4. 配置 ODBC
 
-打开Windows开始菜单中的ODBC数据源（64位），在当前用户的用户DSN中新建已安装的MySQL数据源，建议使用Unicode驱动。
+Windows 开始菜单打开“ODBC 数据源（64 位）”，在当前用户的用户 DSN 中新增 MySQL Unicode 数据源：
 
-| 项目 | 内容 |
+| 字段 | 填写内容 |
 | --- | --- |
-| Data Source Name | LibraryDSN |
-| TCP/IP Server | 本机通常127.0.0.1，远程按实际地址 |
-| Port | 通常3306，以实际服务配置为准 |
-| User和Password | 自己的MySQL凭据，不是应用演示账号 |
-| Database | library_db |
+| Data Source Name | 建议 LibraryDSN |
+| TCP/IP Server | 本机通常 127.0.0.1 |
+| Port | 通常 3306，以实际服务为准 |
+| User / Password | 自己的 MySQL 凭据，不是应用演示账号 |
+| Database | library_db，或实际库名 |
 
-点击Test成功后保存。下载源码不会自动配置ODBC数据源，换Windows用户也要核对其可见性。首次启动会显示连接设置，也可点击登录页“数据库连接设置”。填写DSN名称与库名，点击测试连接，确认结构版本2后保存。修改字段后必须重新测试。配置仅在登录前修改，不会影响正在进行的操作。
+点击 Test 成功后保存。换电脑或 Windows 用户需重新检查 DSN。不要提交连接密码或个人数据备份。
 
-## 4 构建和运行
+## 5. 编译与登录
 
-1. Qt Creator → 文件 → 打开文件或项目 → 根目录LibrarySystem.pro。
-2. 选择匹配的Desktop Qt MinGW 64位Kit，点击配置项目。
-3. 构建，再点击运行或按Ctrl+R。
-4. 编译失败时查看编译输出里最早的错误；连接失败时阅读登录页提示。
+1. Qt Creator → 文件 → 打开文件或项目 → LibrarySystem.pro。
+2. 选择匹配的 Desktop Qt MinGW 64 位 Kit，配置并构建。已有旧工程时重新运行 qmake。
+3. 按 Ctrl+R 运行，登录页配置 DSN 与库名，测试成功后保存。
+4. 使用 README 中的演示账号。两栏都留空可进入游客。
 
-从Creator运行不需要原作者启动脚本或仓库不存在的release目录。直接拷贝裸exe可能缺Qt运行库，完整运行包需另行部署依赖。
+也可执行 `.\scriptsuild.ps1`，程序位于 build-release/release/LibrarySystem.exe；若双击缺运行库，请使用[完整运行包](../PACKAGING.md)。
 
-使用首页演示账号登录，建议先以管理员浏览图书、读者和规则，再以student01查看个人记录。账号和密码都空可进入游客，F1查看帮助。
+C/C++ 正式源码为 GBK，无 BOM。编辑器按 UTF-8 打开时以 GBK 重新载入；不要编辑 build-*/utf8-source 中的副本。[详细编码说明](SOURCE_ENCODING.md)
 
-样例已有借阅、逾期和预约，操作被规则拒绝可能是正常结果。完整操作见[逐项测试清单](项目逐项操作测试清单.md)。
+## 6. 逐步体验与排错
 
-## 常见问题
+先管理员查看书目、实体册和读者 → 读者查看个人记录 → 借还及预约 → 阅读推荐 → 管理员供需分析。具体可执行动作见[逐项清单](项目逐项操作测试清单.md)。已有样例中的逾期、停用和预约会触发正常业务限制。
 
-| 现象 | 检查项 |
+| 错误 | 检查方向 |
 | --- | --- |
-| 没有Kit | 是否安装匹配的Qt桌面库与编译器 |
-| QODBC driver not loaded | Qt SQL驱动插件及运行依赖 |
-| 数据源不存在 | 64位DSN、名称、当前Windows用户 |
-| Access denied | MySQL账号、密码、主机授权和DSN保存内容 |
-| Unknown database或缺表 | 脚本是否按顺序在正确环境完整执行 |
-| 缺少结构版本记录 | schema_info和样例脚本是否完整导入 |
-| 演示账号登录失败 | 已有库可能修改密码；应用账号和MySQL账号不同 |
-| 外馆连接失败 | 本地演示URL不是公网接口，真实接口需配置 |
+| 没有 Kit / 编译器 | Qt 桌面组件和匹配 MinGW 是否安装 |
+| python 找不到 | Python 是否在 Qt Creator 所继承的 PATH 中；安装后重启 Creator |
+| QODBC driver not loaded | Qt SQL 插件、运行依赖和 64 位 ODBC 驱动 |
+| 数据源不存在 | DSN 名称、64 位管理器、当前 Windows 用户 |
+| Access denied | MySQL 凭据、账号权限与 DSN 保存状态 |
+| Unknown database / 缺表 | 正确连接、库名和 SQL 执行顺序 |
+| 数据库已存在 | 使用现有库；不要以删除业务库解决重复初始化 |
+| 演示账号不对 | 初始化样例与实际库是否一致，密码是否已修改 |
 
-版本1连接后会执行升级逻辑，使用已有库前先备份；演示建议使用独立空环境。
-
-## 连接配置的位置与优先级
-
-默认配置保存在当前Windows用户的QStandardPaths::AppLocalDataLocation目录下的connection.ini。文件仅保存DSN名称和数据库名，不保存MySQL密码。取消首次设置仍可返回登录页，未保存时兼容旧默认值。
-
-自动测试或专门启动环境可以使用LIBRARY_DSN、LIBRARY_DATABASE覆盖设置，LIBRARY_CONFIG_FILE用于指定配置文件位置。有连接覆盖变量时，界面设置禁用，避免保存后不生效。普通使用不需要设置这些变量。不要把含凭据的环境变量提交到仓库。
-
-“测试连接”只读检查schema_info，缺少版本记录或不是版本2时提示，不创建或升级结构。原业务连接中的版本1升级逻辑保留；已有版本1库应先备份并按历史升级说明处理，不能靠初始化脚本覆盖。
-
-1.11.0：业务概览首页和深色界面已接入，维护功能位于“更多服务”。C/C++源码GBK无BOM；从源码构建需要Python3.9+，生成副本只放构建目录，运行包不需要Python。详见 UI_HOME_REDESIGN.md、SOURCE_ENCODING.md。
+连接设置只保存 DSN 名与库名；默认在当前用户的 QStandardPaths 应用数据目录。LIBRARY_DSN、LIBRARY_DATABASE、LIBRARY_CONFIG_FILE 用于专门启动环境，普通使用不需设置。测试连接只读检查结构版本，不执行初始化。

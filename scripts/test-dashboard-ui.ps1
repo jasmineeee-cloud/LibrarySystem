@@ -1,11 +1,16 @@
 param(
- [string]$MySqlBin='C:\Program Files\MySQL\MySQL Server 8.0\bin',
- [string]$QtRoot='D:\qtinstaller\6.12.0\mingw_64',
- [string]$CompilerRoot='D:\qtinstaller\Tools\mingw1310_64',
+ [string]$MySqlBin,
+ [string]$QtRoot,
+ [string]$CompilerRoot,
  [int]$Port=13372,
  [switch]$SkipBuild
 )
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/toolchain.ps1"
+$resolvedTools=Resolve-LibraryToolchain -QtRoot $QtRoot -CompilerRoot $CompilerRoot -MySqlBin $MySqlBin -NeedMySql
+$QtRoot=$resolvedTools.QtRoot;$CompilerRoot=$resolvedTools.CompilerRoot
+$MySqlBin=$resolvedTools.MySqlBin
+
 $repo=Split-Path $PSScriptRoot -Parent
 if(-not $SkipBuild){& "$PSScriptRoot\build.ps1" -QtRoot $QtRoot -CompilerRoot $CompilerRoot -DashboardUi}
 if(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue){throw 'Test port is already in use; choose a different -Port.'}
@@ -27,7 +32,8 @@ try {
  }
  if(-not $ready){throw 'Isolated server startup timed out'}
  $database='library_test_'+[guid]::NewGuid().ToString('N').Substring(0,12)
- $sql=(Get-Content "$repo\database\00_schema_v2.sql" -Raw)+"`n"+(Get-Content "$repo\database\01_demo_data.sql" -Raw)
+ $sql=(Get-Content "$repo\database\00_schema_v2.sql" -Raw -Encoding UTF8)+"`n"+(Get-Content "$repo\database\01_demo_data.sql" -Raw -Encoding UTF8)
+ $sql+="`n"+(Get-Content "$repo\database\02_reading_discovery.sql" -Raw -Encoding UTF8)
  $sql.Replace('library_db',$database) | Set-Content "$run\init.sql" -Encoding utf8
  $import=Start-Process -FilePath "$MySqlBin\mysql.exe" -ArgumentList @('--no-defaults','--protocol=TCP','--host=127.0.0.1','--connect-timeout=2',"-P$Port",'-uroot','--default-character-set=utf8mb4') -RedirectStandardInput "$run\init.sql" -RedirectStandardOutput "$run\import.log" -RedirectStandardError "$run\import-error.log" -WindowStyle Hidden -Wait -PassThru
  if($import.ExitCode -ne 0){throw 'Sample import failed; see import-error.log'}

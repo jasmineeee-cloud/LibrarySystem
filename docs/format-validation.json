@@ -1,0 +1,498 @@
+{
+  "files": 98,
+  "changed_files": 1,
+  "encoding": "GBK / Windows-936, no BOM",
+  "tokens_unchanged": true,
+  "entries": [
+    {
+      "file": "main.cpp",
+      "tokens_unchanged": true,
+      "sha256": "373b30b55f6525bcc1b194e6cceda9e2b46f0152f642ce585dd16b9ebc9b5362"
+    },
+    {
+      "file": "src/analytics/demanddialog.cpp",
+      "tokens_unchanged": true,
+      "sha256": "b3dbbf3ad39b9d0849bc826e4227669737c1c56367aad5249aa8ced2d282eb9a"
+    },
+    {
+      "file": "src/analytics/demandservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "428feb8469d09613f3ac8ddd87dcf9c202568bf5bd7e50b95bbdb338f43e6fa4"
+    },
+    {
+      "file": "src/analytics/reportexport.cpp",
+      "tokens_unchanged": true,
+      "sha256": "196b1b72657aef65d68dad759dd96c7758a98053e975bec3684e70ce9073f1ef"
+    },
+    {
+      "file": "src/backup/backupdialog.cpp",
+      "tokens_unchanged": true,
+      "sha256": "4de1c893c1de9cbf377e78189a546a92c3bad391c6c6bd6749aa155e1d08d68d"
+    },
+    {
+      "file": "src/backup/backupservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "592c158b16e256d0635795d7cf09c72a577ee5e91db27681668a13dc42a9f76c"
+    },
+    {
+      "file": "src/core/applog.cpp",
+      "tokens_unchanged": true,
+      "sha256": "b00173e5dd2247e53fa36e216a120357edabff775c399c0cbd86b0112f194e97"
+    },
+    {
+      "file": "src/core/audit.cpp",
+      "tokens_unchanged": true,
+      "sha256": "8c520ef5307793f532b736dc918d3148920dfa4ab243938d50a445da3ad866f1"
+    },
+    {
+      "file": "src/core/authservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "0fb21d89600584f852d5e64cd08fbccf2091daabb65499a23d073a5b1a1e3585"
+    },
+    {
+      "file": "src/core/connectionsettings.cpp",
+      "tokens_unchanged": true,
+      "sha256": "63717ad908cca6cd9dbf18cda75bf5fca7603b0901dc8d272e4932c7c37a843b"
+    },
+    {
+      "file": "src/core/database.cpp",
+      "tokens_unchanged": true,
+      "sha256": "4b032421582a5f038cc65f0c4dfcdf8b8fde7cc60940664f909922d604f6274e"
+    },
+    {
+      "file": "src/core/schema_upgrade.cpp",
+      "tokens_unchanged": true,
+      "sha256": "fbee66cb1b2e1eb066e53cc87d027205edfdc8558981e727ecff5b945bc39a6d"
+    },
+    {
+      "file": "src/recommendation/readingdiscovery.cpp",
+      "tokens_unchanged": true,
+      "sha256": "517815b21195565dad2638e1bc5946d91376c5d0cc8db84c2fba1912cdc0c608"
+    },
+    {
+      "file": "src/recommendation/recommendationservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "7dab2ca7176f6e846838651d00d960ecab07e2893eb3244b5aa9d6b301643794"
+    },
+    {
+      "file": "src/services/bookservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "d1d8fad7da100d942b0681fa4bf8c7a10cb44dc0be0f454e515aa2a5fc6ab219"
+    },
+    {
+      "file": "src/services/categoryservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "9e4a8228f42e6dc957ce58f5bd446e246e59bdd7c60ab592c5ef61a73823d6fa"
+    },
+    {
+      "file": "src/services/circulationservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "46f62d03acbfe1c49fa2b91587ee77a314d0698c366c7a286aa1bdf02650e1fa"
+    },
+    {
+      "file": "src/services/dashboardservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "fc542d3eadf11596b638cc2fdc49f330d3396495bbba9fdb873c4e2e3b7aaa06"
+    },
+    {
+      "file": "src/services/dataservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "bfb44c54d0a1110f0fee097d20e63fc56394a69509eda5d8cb204d28e9029024"
+    },
+    {
+      "file": "src/services/loanservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "e38eb55cb0ba74a539f74cc25c438e6a17affe8cf960dc79d3d1926647f2f524"
+    },
+    {
+      "file": "src/services/readerservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "1b24b225ba699d9a99f8bb02de1e94949490c5f94e3a7986b357ba86d1c7d531"
+    },
+    {
+      "file": "src/services/revisionservice.cpp",
+      "tokens_unchanged": true,
+      "sha256": "d19d6c88de6c06e19af7902052f83387ba0cd3f7fab7b0f1f829855684568797"
+    },
+    {
+      "file": "src/ui/auditui.cpp",
+      "tokens_unchanged": true,
+      "sha256": "c18e5e13a5b8a055fe49b57da4d40de5155531890bb804fac59a30eeff3a30c4"
+    },
+    {
+      "file": "src/ui/bookdialogs.cpp",
+      "tokens_unchanged": true,
+      "sha256": "2d491792f76a4c242a010c7f31b9783db66283388650ee4417202fc3f9738f09"
+    },
+    {
+      "file": "src/ui/connectiondialog.cpp",
+      "tokens_unchanged": true,
+      "sha256": "84d1e8d606de4af8e76484f2ae272fcd86d8f57dea477ed5ccc0eb4aad06730f"
+    },
+    {
+      "file": "src/ui/dashboardwidget.cpp",
+      "tokens_unchanged": true,
+      "sha256": "3d8f882670e932bf92a770103a82314f9b347c43369377a2f9d972daf0996acd"
+    },
+    {
+      "file": "src/ui/loandialog.cpp",
+      "tokens_unchanged": true,
+      "sha256": "aaca013a5d74587f19ccc87e2cfd35b093200f92cb8c45aaf22f421c2d0b3818"
+    },
+    {
+      "file": "src/ui/loginwindow.cpp",
+      "tokens_unchanged": true,
+      "sha256": "f033e7dc9e825caa9d5658fd9eabe509f9ae8edbf1a4ea90eb332a2aa9fcddfa"
+    },
+    {
+      "file": "src/ui/mainwindow.cpp",
+      "tokens_unchanged": true,
+      "sha256": "d62b7129dbff7bf10470cf87e7af46bd168a53f4a17bb1dac0cdccaa72682b5e"
+    },
+    {
+      "file": "src/ui/mainwindow_actions.cpp",
+      "tokens_unchanged": true,
+      "sha256": "85f7bbf1406e077a01f71a7cb8aef8bab569f81bdad194e1052f58d931861081"
+    },
+    {
+      "file": "src/ui/mainwindow_dashboard.cpp",
+      "tokens_unchanged": true,
+      "sha256": "a738828e940aa62f074095360393b880ad7d2ce77d07c2d88e3fc267af7b829e"
+    },
+    {
+      "file": "src/ui/mainwindow_views.cpp",
+      "tokens_unchanged": true,
+      "sha256": "12f0c16e6da4e1675bdd67bb6341ddd7940747442554473f2d729c95a351cc16"
+    },
+    {
+      "file": "src/ui/managementdialogs.cpp",
+      "tokens_unchanged": true,
+      "sha256": "2e608a368b2a9c54fb1afb9df6a54b3f019f236e128dc55e0e82bcd4270dc48d"
+    },
+    {
+      "file": "src/ui/navigationgroups.cpp",
+      "tokens_unchanged": true,
+      "sha256": "eb08106afe2fb91351212c9c845cc2cb0e2246b05e418a1d82c4ce4f62676cf3"
+    },
+    {
+      "file": "src/ui/readerdialog.cpp",
+      "tokens_unchanged": true,
+      "sha256": "4279206fa09c6f9d5f885734f7578be8afff9715051b80c340bb96cbc69709ae"
+    },
+    {
+      "file": "src/ui/revisionui.cpp",
+      "tokens_unchanged": true,
+      "sha256": "7419e8d0a10cef8b03a25c5de3da4ed9ba3b6b3a1779f735a4a0fb70a3196333"
+    },
+    {
+      "file": "src/ui/theme.cpp",
+      "tokens_unchanged": true,
+      "sha256": "98d44ccbceda29acf444f01518bd175ea1cee2d54832a0e54331f3159039f192"
+    },
+    {
+      "file": "src/analytics/demanddialog.h",
+      "tokens_unchanged": true,
+      "sha256": "183acd885e34c411d18a269cf5b6bebaa928dfd7571f8a369e32e9c53f48d4ab"
+    },
+    {
+      "file": "src/analytics/demandservice.h",
+      "tokens_unchanged": true,
+      "sha256": "401ec3ed768027780f00807edeb8eac896e9fb88325a83228f90fe143bcc9c35"
+    },
+    {
+      "file": "src/analytics/reportexport.h",
+      "tokens_unchanged": true,
+      "sha256": "298fb7a0057340b0ae15718d7e82259b3ab68b3c08cc07968eb1c2cbcc8f58a7"
+    },
+    {
+      "file": "src/backup/backupdialog.h",
+      "tokens_unchanged": true,
+      "sha256": "9fc5fa7714418473909fef7cb10c6e7656bebc91bbb2d68b2e117206edfe1566"
+    },
+    {
+      "file": "src/backup/backupservice.h",
+      "tokens_unchanged": true,
+      "sha256": "829d5a61b1fa5798676cfd9fb1fbc9b487a35cebe8637bfd7476b35e49e025df"
+    },
+    {
+      "file": "src/core/applog.h",
+      "tokens_unchanged": true,
+      "sha256": "907870604a72fb0d3d42267c468e9bb3700181478699322b146aa4dfa9762662"
+    },
+    {
+      "file": "src/core/asyncquery.h",
+      "tokens_unchanged": true,
+      "sha256": "3b56114440ce6fbe51dbf7b556baf07327580fdca5925838202aa3bdd6299267"
+    },
+    {
+      "file": "src/core/audit.h",
+      "tokens_unchanged": true,
+      "sha256": "b63fbd97f36642f9b1d1a89e191e6ad73550ab2a8d5da47f795a93dca4a29f88"
+    },
+    {
+      "file": "src/core/authservice.h",
+      "tokens_unchanged": true,
+      "sha256": "8ddcf4247bd35e441cf706283aa0e1e3350bfe34f59c4b56ce538808ecfe4b03"
+    },
+    {
+      "file": "src/core/connectionsettings.h",
+      "tokens_unchanged": true,
+      "sha256": "e888043e24a73d35f7687c9c3fd5bca917092dd8bb018bc035a97b23171f0733"
+    },
+    {
+      "file": "src/core/database.h",
+      "tokens_unchanged": true,
+      "sha256": "1aed76444edcaa10d69c044d163ced1343baffaf9e5f0c4a60402ae89526bd00"
+    },
+    {
+      "file": "src/core/schema_upgrade.h",
+      "tokens_unchanged": true,
+      "sha256": "b009e2cacd4eb8b6202174b326efee88de9be7a937b4f1a60d0c569be22ea39c"
+    },
+    {
+      "file": "src/core/session.h",
+      "tokens_unchanged": true,
+      "sha256": "c42d1f0da329ec0962fb58f06ea02363ad51146ee2cae11cd85178e6d9066468"
+    },
+    {
+      "file": "src/recommendation/readingdiscovery.h",
+      "tokens_unchanged": true,
+      "sha256": "55f5f74522654693c03e8a52b3ff676ac62e5eafe469fd41b8a72194fd70cf76"
+    },
+    {
+      "file": "src/recommendation/recommendationservice.h",
+      "tokens_unchanged": true,
+      "sha256": "ea56f0c4ab368f14a3212c9f08bbe6bda903d3c199b5ab28ae1a967066629b3b"
+    },
+    {
+      "file": "src/services/bookservice.h",
+      "tokens_unchanged": true,
+      "sha256": "402e2e5a7dee840f3429b4c6dff7bc768bc48dafb5b28f19157d0c47e4f0af44"
+    },
+    {
+      "file": "src/services/categoryservice.h",
+      "tokens_unchanged": true,
+      "sha256": "fbc33a61d9e3fbf1094bd070dbd40add316d26e4e9174c7657e385df9bf2c44b"
+    },
+    {
+      "file": "src/services/circulationservice.h",
+      "tokens_unchanged": true,
+      "sha256": "ea6efaa541864686fcd9a858d3cff9e358a4c1926de5111483adf62cef489527"
+    },
+    {
+      "file": "src/services/dashboardservice.h",
+      "tokens_unchanged": true,
+      "sha256": "0eda586e4d85236fa20621962744d2580acadd9a138946e866166856991cef18"
+    },
+    {
+      "file": "src/services/dataservice.h",
+      "tokens_unchanged": true,
+      "sha256": "7ecdbc8407615453d2df1b7e01d949da750f0afd3297242da92b5bebbcf7b4d9"
+    },
+    {
+      "file": "src/services/loanservice.h",
+      "tokens_unchanged": true,
+      "sha256": "b050321afa5b67902197f60d8c54db54c88ed627c01508bbc780a640919640fa"
+    },
+    {
+      "file": "src/services/readerservice.h",
+      "tokens_unchanged": true,
+      "sha256": "7e566aa2cc649d22f4436b7a52d604b8aa0f30d45302444c7da21b44a57ac334"
+    },
+    {
+      "file": "src/services/revisionservice.h",
+      "tokens_unchanged": true,
+      "sha256": "52f5eb5437e692f1424b54cadab513195e1f6bc6bd04682c9c79b188c4b45831"
+    },
+    {
+      "file": "src/ui/auditui.h",
+      "tokens_unchanged": true,
+      "sha256": "437d7745feefedb535acdddf30bb49f349931311d85c7f9a5f469305b258a6b7"
+    },
+    {
+      "file": "src/ui/bookdialogs.h",
+      "tokens_unchanged": true,
+      "sha256": "8b28cfeffd063cfd4fa0fdb4c0dba69478576ddce813898ef71ca49b71602a40"
+    },
+    {
+      "file": "src/ui/connectiondialog.h",
+      "tokens_unchanged": true,
+      "sha256": "69eb429fff1e76aaa87958e5daf8a4472e162539abe9910c1d4ffb4e4d5fcf5d"
+    },
+    {
+      "file": "src/ui/dashboardwidget.h",
+      "tokens_unchanged": true,
+      "sha256": "0f6a8b6c5632328aa91d08bd0d3b4c0c2caff82fb442368a8b8d6830bcd85e97"
+    },
+    {
+      "file": "src/ui/loandialog.h",
+      "tokens_unchanged": true,
+      "sha256": "9a6f3f3a0ccd76217657dbd300657a576155ed637fe5b191cef9021e46693d10"
+    },
+    {
+      "file": "src/ui/loginwindow.h",
+      "tokens_unchanged": true,
+      "sha256": "9052e81b8d5a9142217cdd23556411fc14c2afaf052a693656ea9c6366282c8d"
+    },
+    {
+      "file": "src/ui/mainwindow.h",
+      "tokens_unchanged": true,
+      "sha256": "9116df4b154e4d9aa59cd988b005f80c9e19c3443a55edacf151bcfa4ddf166d"
+    },
+    {
+      "file": "src/ui/managementdialogs.h",
+      "tokens_unchanged": true,
+      "sha256": "73568dca5ea47f259ef8d1d89df1a12320dde8e5cb268b8664a57f416b6c87ff"
+    },
+    {
+      "file": "src/ui/navigationgroups.h",
+      "tokens_unchanged": true,
+      "sha256": "8c0302c8caf621a34fdfc768580c7a07573d63c875fe8db3f1ff73ffb9ed4f74"
+    },
+    {
+      "file": "src/ui/readerdialog.h",
+      "tokens_unchanged": true,
+      "sha256": "4e7d74999f660dfe4be6d8742e06f76b614bd8f36201c395d9e0d67f33b30a4c"
+    },
+    {
+      "file": "src/ui/revisionui.h",
+      "tokens_unchanged": true,
+      "sha256": "0d651d116b2aa2f2545334e73cd90a8edd57dc09078b56f00c45d30f276a0559"
+    },
+    {
+      "file": "src/ui/theme.h",
+      "tokens_unchanged": true,
+      "sha256": "1296486c8ab2de3805ef9e52e4aedce223b4d32febd189db54fafa1a41bb0cf4"
+    },
+    {
+      "file": "tests/backend.cpp",
+      "tokens_unchanged": true,
+      "sha256": "2a81bf3adace97a37770dbd7822ff7033e6e8ed3c9ce3697874fa86aed0f823f"
+    },
+    {
+      "file": "tests/booktests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "eb6e6c6a29b0402597f8e7a3155a6827bfccaa5eccf2706f9e3160d058af2dee"
+    },
+    {
+      "file": "tests/circulationtests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "db7082fd06be150fc070e7c39cc63c44b3870343950940aaa949cd8bd3d5d972"
+    },
+    {
+      "file": "tests/dashboard_ui.cpp",
+      "tokens_unchanged": true,
+      "sha256": "12820fb3ba60e45629c244f58507182b109e945c967dd42a0e5ee667dcea1688"
+    },
+    {
+      "file": "tests/dashboardtests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "1c314c53c8de5e62750059c8737bc4b954dbbe1e4d1235ab167b4e52334b6652"
+    },
+    {
+      "file": "tests/demandtests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "648d97e34d1b6a106306fd88d090735d35c32e6568e054419163f9cde388bfc2"
+    },
+    {
+      "file": "tests/exporttests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "0cee5e21153515be0613d4d07083544e63dac9e0ebe6cd3b2d124ea09adb3ada"
+    },
+    {
+      "file": "tests/loantests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "8e217769c6c14ce485fc70cc0e124ceba1ae85a46af4cf55e14ecfb02776ea0e"
+    },
+    {
+      "file": "tests/main.cpp",
+      "tokens_unchanged": true,
+      "sha256": "c824d7dc73038bda236fc82c8035c7ae04b05a8a0bbca5171fd6bc45cd47e625"
+    },
+    {
+      "file": "tests/managementtests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "8d826b5be677d3676f8796f9649049372d581a49630ceca0712416a164889643"
+    },
+    {
+      "file": "tests/navigationtests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "eb9fd29898cb79caa6f340fdef038d4aabdb4384953493069e7932faa7c684e7"
+    },
+    {
+      "file": "tests/readertests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "a33f8f4a130253bbdde88df8b6286346382fc09a882cd13fa879d957d0780a69"
+    },
+    {
+      "file": "tests/recommendationtests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "919e833d13f1b2bc885ab6c377cfd5bb90182706fb362a641cc2a916e4dbea50"
+    },
+    {
+      "file": "tests/reliabilitytests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "11616f4cd4a7415666efef1600771a59adee252c1f7d8942cf9b8a914c6bd456"
+    },
+    {
+      "file": "tests/reporttests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "fa4ccb6df19a8297ca7f7ca45498039660dbf085cc5c470ba65babbe3785a91d"
+    },
+    {
+      "file": "tests/revisiontests.cpp",
+      "tokens_unchanged": true,
+      "sha256": "c32af7f35a9f23930d93bab3771cbd2ecc5ddc99273d9a23af087740888620e1"
+    },
+    {
+      "file": "tests/booktests.h",
+      "tokens_unchanged": true,
+      "sha256": "9f2ec2bc0f98fc60f9ab8a3e97e95fdf693d3bb6aee5641ef5ee00a25f89f599"
+    },
+    {
+      "file": "tests/circulationtests.h",
+      "tokens_unchanged": true,
+      "sha256": "e9dac54ad199e68f234945f62444ff3b841d6f95da50bb05c951c723aa7ffebe"
+    },
+    {
+      "file": "tests/confirmed.h",
+      "tokens_unchanged": true,
+      "sha256": "83b5eebada18934a786f4ddd787e71389cef539f8ef92db28a00714660d90b32"
+    },
+    {
+      "file": "tests/exporttests.h",
+      "tokens_unchanged": true,
+      "sha256": "d9451c48f2c2590d88c22691c71ab4e5fd0e42064296a4509443aebc12700d90"
+    },
+    {
+      "file": "tests/loantests.h",
+      "tokens_unchanged": true,
+      "sha256": "daca5b50a3f1f00584e5148e2938ac6a90385de6ce0c7462365848eac0ff68ae"
+    },
+    {
+      "file": "tests/managementtests.h",
+      "tokens_unchanged": true,
+      "sha256": "e9a5bb4549752123f97faef7b9438b05d5c0053fb262b1ebcb8da53a36d3020a"
+    },
+    {
+      "file": "tests/readertests.h",
+      "tokens_unchanged": true,
+      "sha256": "7418cac10cc0ac320229c5cca09e78f85dcda4ced7f931985c23daaa6b65f271"
+    },
+    {
+      "file": "tests/reliabilitytests.h",
+      "tokens_unchanged": true,
+      "sha256": "dd31c17bd21f25bf565a7c026c6babfddcfcffaa3c67fd1861937d5f6697f5c7"
+    },
+    {
+      "file": "tests/reporttests.h",
+      "tokens_unchanged": true,
+      "sha256": "72b9862f966a3b72d420d9ee4266a3ba43059be3fabdeec0a4f69417274a9fe7"
+    },
+    {
+      "file": "tests/revisiontests.h",
+      "tokens_unchanged": true,
+      "sha256": "e69f6cea79b51dcd1e6079fc681d82ed8cee27cea89b839436d3488b73a33580"
+    }
+  ]
+}

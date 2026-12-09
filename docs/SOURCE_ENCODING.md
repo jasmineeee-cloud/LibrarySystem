@@ -1,6 +1,6 @@
 # 源码编码与构建方式
 
-本项目自1.11.0交付起，根目录和tests目录中的C/C++源码统一使用真实GBK（Windows-936），无BOM，直接保留中文正文、注释和界面文字。没有将中文改写为Unicode转义。SQL、Markdown、Python、qmake工程和.ui XML继续各自的UTF-8格式，不做盲目转码。
+本项目自1.11.0交付起，main.cpp、src及tests目录中的C/C++源码统一使用真实GBK（Windows-936），无BOM，直接保留中文正文、注释和界面文字。没有将中文改写为Unicode转义。SQL、Markdown、Python、qmake工程和.ui XML继续各自的UTF-8格式，不做盲目转码。
 
 ## 编译为什么使用临时副本
 
@@ -15,7 +15,7 @@ Qt头文件、moc/uic生成文件与第三方依赖使用UTF-8。本项目没有
 
 ## 在Qt Creator中编辑
 
-使用 LibrarySystem.pro 构建。需要修改的交付源码是项目根目录及tests目录里的GBK文件；工程的DISTFILES也列出原文件。不要编辑 build-*/utf8-source 下的编译副本，它们会自动更新和覆盖。
+使用 LibrarySystem.pro 构建。需要修改的交付源码是main.cpp、src及tests目录里的GBK文件；工程的DISTFILES也列出原文件。不要编辑 build-*/utf8-source 下的编译副本，它们会自动更新和覆盖。
 
 编辑器若按UTF-8读取原文件，请通过编码选择功能，以GBK / Windows-936 / CP936重新载入，并保持GBK保存。不能保证第三方工具使用错误编码时仍正确显示。不要因为仓库网页显示异常就擅自将团队源码改成UTF-8。
 

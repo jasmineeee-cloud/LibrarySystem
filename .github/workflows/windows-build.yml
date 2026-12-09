@@ -1,0 +1,66 @@
+name: Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      database_tests:
+        description: Also provision isolated MySQL and run backend tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Qt and matching MinGW
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_mingw
+          tools: tools_mingw1310
+          cache: true
+      - name: Check environment and source metadata
+        run: |
+          ./scripts/check-environment.ps1 -QtRoot $env:QT_ROOT_DIR
+          python scripts/check_source_encoding.py
+          python scripts/check_repository.py
+          python scripts/build_code_browser.py --check
+      - name: Compile application and all test targets (no pages opened)
+        run: |
+          ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR
+          ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -Backend
+          ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -Tests
+          ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -DashboardUi
+      - name: Provision isolated database dependencies
+        if: github.event_name == 'workflow_dispatch' && inputs.database_tests
+        run: ./scripts/ci/install-mysql.ps1
+      - name: Execute backend tests in disposable MySQL
+        if: github.event_name == 'workflow_dispatch' && inputs.database_tests
+        run: ./scripts/test-backend.ps1 -QtRoot $env:QT_ROOT_DIR -SkipBuild
+      - name: Collect compilation artifacts and failure logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            build-release/release/LibrarySystem.exe
+            test-runs/**/results.log
+            test-runs/**/server.log
+            test-runs/**/import-error.log

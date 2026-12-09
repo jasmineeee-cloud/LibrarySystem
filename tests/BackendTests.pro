@@ -4,17 +4,17 @@ CONFIG -= app_bundle
 TEMPLATE = app
 TARGET = LibraryBackendTests
 INCLUDEPATH += ..
-SOURCES += backend.cpp ../dataservice.cpp ../dataservice_report.cpp ../audit.cpp ../database.cpp ../schema_upgrade.cpp ../connectionsettings.cpp ../applog.cpp ../authservice.cpp ../passwordservice.cpp ../bookservice.cpp ../readerservice.cpp ../categoryservice.cpp ../revisionservice.cpp ../revisionqueries.cpp ../loanservice.cpp ../circulationservice.cpp ../backupservice.cpp
-HEADERS += ../asyncquery.h
+SOURCES += backend.cpp ../src/services/dataservice.cpp ../src/core/audit.cpp ../src/core/database.cpp ../src/core/schema_upgrade.cpp ../src/core/connectionsettings.cpp ../src/core/applog.cpp ../src/core/authservice.cpp ../src/services/bookservice.cpp ../src/services/readerservice.cpp ../src/services/categoryservice.cpp ../src/services/revisionservice.cpp ../src/services/loanservice.cpp ../src/services/circulationservice.cpp ../src/backup/backupservice.cpp
+HEADERS += ../src/core/asyncquery.h
 RESOURCES += ../backup.qrc
 
-SOURCES += ../recommendationservice.cpp recommendationtests.cpp
+SOURCES += ../src/recommendation/recommendationservice.cpp recommendationtests.cpp
 
-SOURCES += ../demandservice.cpp demandtests.cpp
+SOURCES += ../src/analytics/demandservice.cpp demandtests.cpp
 
-SOURCES += ../dashboardservice.cpp dashboardtests.cpp
+SOURCES += ../src/services/dashboardservice.cpp dashboardtests.cpp
 
-SOURCES += ../navigationgroups.cpp
-HEADERS += ../navigationgroups.h
+SOURCES += ../src/ui/navigationgroups.cpp
+HEADERS += ../src/ui/navigationgroups.h
 SOURCES += navigationtests.cpp
 include(../scripts/source_encoding.pri)

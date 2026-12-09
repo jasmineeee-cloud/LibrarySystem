@@ -1,42 +1,30 @@
-# Windows 1.11.0 运行包
+# Windows 运行包说明（1.14.0）
 
-解压整个LibrarySystem-Windows-x64文件夹，然后双击LibrarySystem.exe。不要只复制exe。
-首次打开在数据库连接设置中填写64位ODBC数据源名称和数据库名，点击测试连接，成功后保存。
+完整解压 LibrarySystem-Windows-x64 文件夹，再双击 LibrarySystem.exe，不要只复制 exe。
 
-运行包包含Qt依赖，不包含MySQL服务、MySQL ODBC驱动或个人数据。仍需自行安装64位MySQL ODBC驱动、准备数据库并配置DSN。新的空环境按database目录两份SQL的顺序初始化；不要向现有业务库重复导入。
+## 运行前准备
 
-配置保存在当前Windows用户的应用数据目录connection.ini，仅保存DSN名称和库名，不保存密码。登录页可再次修改。测试连接不会升级数据库，仅接受结构版本2。已有版本1库请先备份再按历史升级说明处理。
+运行包包含 Qt DLL、插件和运行库，不包含 MySQL 服务、ODBC 驱动或私人数据库。仍需安装 MySQL 8 和 64 位 MySQL ODBC 驱动、创建演示库并配置 DSN。新环境按 database 中 00、01 的顺序初始化；阅读推荐表使用 02 可选脚本。已有业务库不要重复初始化。
 
-当前版本是Windows桌面课程项目，不是联网业务服务端。包在本机完成依赖部署与QODBC自检，未声称已在另一台未安装Qt的电脑通过完整验收。
+首次在登录页配置 DSN 和库名，点击测试连接并保存，再用演示账号登录。配置不保存 MySQL 密码。[详细步骤](docs/GETTING_STARTED.md)
 
-## 从源码重新生成
-
-在仓库根目录用PowerShell执行：
+## 本地打包
 
 ```powershell
-.\scripts\build.ps1
+.\scripts\check-environment.ps1
+.\scriptsuild.ps1
 .\scripts\package.ps1 -SkipBuild
+.\scripts\prepare-release.ps1 -SkipBuild
 ```
 
-默认Qt路径适用于作者本机。其他机器通过-QtRoot和-CompilerRoot指定匹配的Qt和MinGW目录。输出为dist/LibrarySystem-1.11.0-Windows-x64.zip，旁边有SHA256校验文件。
+版本号统一读取 LibrarySystem.pro。package 输出 dist/LibrarySystem-版本-Windows-x64.zip 及标准 SHA256 文本；prepare-release 将运行包、GBK 源码快照、校验值和发布说明整理到 dist/release/v版本。
 
+Qt 路径按共享规则发现，可用 -QtRoot 和 -CompilerRoot 指定。打包需要匹配 Qt 安装根目录的 Licenses 文件夹；依赖文本与[第三方说明](THIRD_PARTY_NOTICES.md)随包保留。
 
+打包后在清理工具链 PATH 的子进程中执行 --self-check，检查 Qt 运行库和 QODBC 插件加载。它不等于另一台干净电脑上的完整数据库与页面验收。[发布步骤](docs/RELEASING.md)
 
-登录页的打开诊断日志按钮可定位本机日志，详见docs/DIAGNOSTICS.md。
+## 校验与数据
 
+运行 `Get-FileHash '下载的zip路径' -Algorithm SHA256`，与 .sha256.txt 中的值比较。私人备份、MySQL 凭据、连接配置和本机日志不放入 Release。
 
-
-管理员顶部备份与恢复入口可创建私人数据备份或恢复到全新库；详见docs/BACKUP_RECOVERY.md。备份文件不要上传。
-
-
-支持页面顶部导出与打印可保存CSV、PDF或预览，详见docs/EXPORT_GUIDE.md。宽表PDF默认A3横向。
-
-1.11.0首次接入已有数据库时，请先备份，再通过管理员顶部“操作审计”启用审计表；不要重新运行初始化脚本。详细说明见 docs/AUDIT_ASYNC.md。本轮只完成后台验证，未进行页面验收。
-
-1.11.0阅读发现：管理员先备份并启用操作审计，再点击“阅读发现”启用模块；读者重新登录后可设置兴趣和查看推荐。启用后备份含15张表，详见 docs/READING_DISCOVERY.md。
-
-1.11.0新增“预约助手”和管理员“馆藏供需”。本轮功能直接读取已有业务表，不需要再启用新表。采购方案为只读分析草案，不会下单、付款或修改库存。详见 docs/SUPPLY_DEMAND.md。
-
-1.11.0：业务概览首页和深色界面已接入，维护功能位于“更多服务”。C/C++源码GBK无BOM；从源码构建需要Python3.9+，生成副本只放构建目录，运行包不需要Python。详见 docs/UI_HOME_REDESIGN.md、docs/SOURCE_ENCODING.md。
-
-1.12.0：左侧改为分类导航，类目可展开/收起。使用说明见 docs/GROUPED_NAVIGATION.md。本轮没有页面测试。
+原创内容保留全部权利，见 LICENSE。第三方依赖的许可与其各自义务不受该声明改变；本地打包成功不等于第三方许可审查完成。

@@ -37,12 +37,12 @@ flowchart TD
 ## 建议阅读顺序
 
 1. [main.cpp](../main.cpp)：窗口生命周期。
-2. [authservice.cpp](../authservice.cpp)和[session.h](../session.h)：身份与认证。
-3. [mainwindow.cpp](../mainwindow.cpp)：角色页面与动作入口。
-4. [bookservice.cpp](../bookservice.cpp)和[readerservice.cpp](../readerservice.cpp)：基础维护与SQL。
-5. [loanservice.cpp](../loanservice.cpp)和[circulationservice.cpp](../circulationservice.cpp)：流通与预约衔接。
-6. [revisionservice.cpp](../revisionservice.cpp)、[revisionqueries.cpp](../revisionqueries.cpp)、[revisionui.cpp](../revisionui.cpp)：公告消息等扩展。
-7. [database.cpp](../database.cpp)和[schema_upgrade.cpp](../schema_upgrade.cpp)：连接与升级。
+2. [authservice.cpp](../src/core/authservice.cpp)和[session.h](../src/core/session.h)：身份与认证。
+3. [mainwindow.cpp](../src/ui/mainwindow.cpp)：角色页面与动作入口。
+4. [bookservice.cpp](../src/services/bookservice.cpp)和[readerservice.cpp](../src/services/readerservice.cpp)：基础维护与SQL。
+5. [loanservice.cpp](../src/services/loanservice.cpp)和[circulationservice.cpp](../src/services/circulationservice.cpp)：流通与预约衔接。
+6. [revisionservice.cpp](../src/services/revisionservice.cpp)、[revisionqueries.cpp](../src/services/revisionservice.cpp)、[revisionui.cpp](../src/ui/revisionui.cpp)：公告消息等扩展。
+7. [database.cpp](../src/core/database.cpp)和[schema_upgrade.cpp](../src/core/schema_upgrade.cpp)：连接与升级。
 
 ## 实现要点
 

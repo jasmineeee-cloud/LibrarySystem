@@ -1,6 +1,9 @@
 PASS isolated demo users authenticate
 PASS capture login theme
 PASS homepage and sidebar widgets exist
+PASS visible grouped sidebar has role-specific categories
+PASS category click toggles expansion
+PASS visible category leaf opens business page
 PASS homepage metrics load asynchronously
 PASS login opens business overview homepage
 PASS capture responsive home screenshot
@@ -65,6 +68,9 @@ PASS global search forwards keyword
 PASS capture original table dark theme
 PASS existing service dialog opens and closes after background read
 PASS homepage and sidebar widgets exist
+PASS visible grouped sidebar has role-specific categories
+PASS category click toggles expansion
+PASS visible category leaf opens business page
 PASS homepage metrics load asynchronously
 PASS login opens business overview homepage
 PASS capture responsive home screenshot
@@ -99,6 +105,9 @@ PASS global search forwards keyword
 PASS capture original table dark theme
 PASS existing service dialog opens and closes after background read
 PASS homepage and sidebar widgets exist
+PASS visible grouped sidebar has role-specific categories
+PASS category click toggles expansion
+PASS visible category leaf opens business page
 PASS homepage metrics load asynchronously
 PASS login opens business overview homepage
 PASS capture responsive home screenshot
@@ -119,4 +128,4 @@ PASS home navigation returns to overview
 PASS global search navigates to existing catalog
 PASS global search forwards keyword
 PASS capture original table dark theme
-Dashboard UI checks: 121 passed, 0 failed
+Dashboard UI checks: 130 passed, 0 failed

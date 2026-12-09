@@ -23,7 +23,7 @@ HEADERS = $$ENCODED_HEADERS
 INCLUDEPATH = $$ENCODING_OUTPUT $$ENCODING_OUTPUT/tests $$INCLUDEPATH
 
 # Explicit make rules update build copies before compiler/moc dependencies are checked.
-ENCODING_ALL = $$files($$ENCODING_REPO/*.cpp) $$files($$ENCODING_REPO/*.c) $$files($$ENCODING_REPO/*.h) $$files($$ENCODING_REPO/*.hpp) $$files($$ENCODING_REPO/tests/*.cpp) $$files($$ENCODING_REPO/tests/*.h)
+ENCODING_ALL = $$files($$ENCODING_REPO/src/*.cpp, true) $$files($$ENCODING_REPO/src/*.h, true) $$files($$ENCODING_REPO/src/*.hpp, true) $$files($$ENCODING_REPO/src/*.c, true) $$files($$ENCODING_REPO/tests/*.cpp) $$files($$ENCODING_REPO/tests/*.h) $$ENCODING_REPO/main.cpp
 ENCODING_INDEX = 0
 for(original, ENCODING_ALL) {
     ENCODING_INDEX = $$num_add($$ENCODING_INDEX, 1)

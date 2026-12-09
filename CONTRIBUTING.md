@@ -1,13 +1,30 @@
-# 参与与修改说明
+# 代码修改与贡献说明
 
-本项目是Windows平台的Qt/C++图书馆管理系统。提交前先阅读README和docs/GETTING_STARTED.md。
+项目目前用于个人作品展示，原创内容保留全部权利，见[LICENSE](LICENSE)。本文件说明修改约定，不额外授予复用许可。
 
-- C/C++源码统一GBK（Windows-936）、无BOM，直接保留中文；其他文本按项目格式使用UTF-8。
-- 修改原始源码，不修改build-*/utf8-source临时编译副本。构建需要Python3.9+，详见docs/SOURCE_ENCODING.md。
-- 使用虚构数据和独立数据库验证，不提交真实读者资料、ODBC密码、connection.ini或备份文件。
-- 描述具体问题、修改后的行为和实际验证范围；没有执行的测试明确注明。
-- 提交前运行 `python scripts/check_source_encoding.py` 和 `python scripts/check_repository.py`。
-- 业务改动按需运行 `scripts/test-backend.ps1`，它创建独立MySQL实例。
-- 页面测试会打开Qt窗口，执行前取得当前使用者许可；不要将历史页面结果当作本次结果。
+## 开始修改
 
-仓库当前没有声明开源许可证，本文件不授予额外使用许可。许可证由项目作者另行决定。
+先阅读[快速开始](docs/GETTING_STARTED.md)、[架构](docs/ARCHITECTURE.md)和[源码入口](docs/CODE_GUIDE.md)。使用独立演示数据库，不使用真实读者数据。
+
+- C/C++ 使用真实 GBK（Windows-936）、无 BOM；其他文本按项目约定 UTF-8。
+- 只编辑 main.cpp、src 和 tests 原文件，不编辑 build 下的临时 UTF-8 副本。
+- 使用 .clang-format 统一四空格缩进。每个条件和操作独立成行；长 SQL 和字面量可保留长行，避免为了换行改变内容。
+- 界面负责交互，业务资格、权限与事务规则放在 service。注释解释限制、原因和事务边界，避免重复代码字面含义。
+- 业务写入需考虑审计、失败回滚及身份失效；新增功能同步操作说明。
+
+## 排版与提交检查
+
+```powershell
+python scripts/format_sources.py --clang-format '你的clang-format.exe完整路径'
+python scripts/check_source_encoding.py
+python scripts/build_code_browser.py
+python scripts/check_repository.py
+.\scriptsuild.ps1
+.\scripts	est-backend.ps1
+```
+
+排版脚本以 UTF-8 临时输入运行 clang-format，核对代码标记未变后以 GBK 写回；出现不一致会停止该文件。排版检查追加 --check。
+
+页面测试会打开窗口，需要当次使用者许可；未运行的测试应如实记录。修改说明写清触发场景、行为变化和实际验证。提交应围绕单个目的，避免把私人配置、备份、build、dist 或 test-runs 加入 Git。
+
+源码与只读阅读页需一起更新，GitHub Actions 会检查是否同步。上传与发布见[操作步骤](docs/GITHUB_UPLOAD.md)。

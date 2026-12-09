@@ -1,101 +1,99 @@
 # 校园图书馆管理系统
 
-**C++17 · Qt Widgets · MySQL · QODBC · Windows**
+**C++17 · Qt Widgets · MySQL · QODBC · Windows · v1.14.0**
 
-一个包含管理员工作台、读者中心和游客模式的桌面图书馆管理项目。当前源码版本 **1.12.0**，提供分类导航、借还预约、可解释推荐及馆藏供需分析。
+面向校园借阅场景的桌面管理系统，提供管理员、读者和游客三种身份。除图书维护与借还预约外，项目重点探索三个可解释、可核对的辅助功能：
 
-[快速开始](docs/GETTING_STARTED.md) · [使用文档](docs/INDEX.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [验证范围](docs/VALIDATION.md)
+- **阅读推荐**：根据兴趣和近期借阅、预约与反馈计算推荐，展示每本书的推荐原因，无需接入大模型。
+- **预约与库存助手**：查看排队位置、当前库存和可借替代书；等待时间显示估算假设。
+- **馆藏供需与采购辅助**：结合预约压力、流通和库存，在预算内生成参考采购草案。
+
+[快速开始](docs/GETTING_STARTED.md) · [文档中心](docs/INDEX.md) · [架构与代码](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [验证范围](docs/VALIDATION.md)
 
 ## 界面预览
 
-![管理员业务概览](docs/screenshots/v1.11-admin-home-1440.png)
+![管理员首页与分类导航](docs/screenshots/v1.14-admin-home-1440.png)
 
 <details>
-<summary>查看读者端与登录页</summary>
+<summary>读者首页、推荐与采购辅助</summary>
 
-![读者首页](docs/screenshots/v1.11-reader-home-1440.png)
-![登录页](docs/screenshots/v1.11-login.png)
+![读者首页](docs/screenshots/v1.14-reader-home-1440.png)
+![阅读推荐与原因](docs/screenshots/v1.14-reader-service.png)
+![馆藏供需与采购辅助](docs/screenshots/v1.14-admin-service.png)
 
 </details>
 
-截图来自1.11.0隔离测试的虚构样例。1.12.0进一步将侧栏整理为分类导航，尚未重新进行页面验收；数字和日期以实际数据库为准。
+截图使用独立数据库中的虚构样例，日期和数字随环境变化。具体页面验收记录见[验证说明](docs/VALIDATION.md)。
 
-## 功能
+## 可以做什么
 
-| 身份 | 功能 |
+| 身份 | 主要操作 |
 | --- | --- |
-| 管理员 | 书目、分类、实体册、读者及账号维护；借还办理、预约取书、超期催还、公告与统计；审计、备份和恢复 |
-| 读者 | 馆藏检索、自助借还、续借、预约及取消；个人记录与资料；阅读发现、预约助手、消息公告 |
-| 游客 | 公开馆藏、借阅规则、公开公告及获准访问的跨馆目录 |
+| 管理员 | 书目、分类、实体册、读者及账号维护；借还、预约取书、催还、公告、统计与导出；审计、备份恢复与采购辅助 |
+| 读者 | 馆藏检索、自助借还、续借、预约与取消；个人记录、资料与消息；阅读推荐及预约助手 |
+| 游客 | 公开馆藏、借阅规则、公开公告和获准访问的外馆目录 |
 
-- **借还预约闭环**：按实体册条码管理，保留历史；校验额度、证件、超期和预约优先顺序。
-- **可解释推荐**：结合兴趣、近90天借阅/预约与反馈评分，并展示推荐原因，不接大模型。
-- **预约与库存助手**：本人排队位置、附带假设的等待估算和当前可借替代书；不支持可靠估计时明确提示。
-- **采购辅助**：分析预约压力、周转和低流通馆藏；按预算生成参考草案，不自动下单或修改库存。
-- **数据维护**：分页与后台查询、CSV/PDF导出、打印预览、事务审计及恢复到新库。
+借阅落实到实体册条码，写入前检查身份、额度、证件、超期和预约顺序。数据查询使用后台任务；业务操作结合数据库事务与审计。桌面客户端直接连接 MySQL，没有独立 HTTP 业务服务端。
 
-[阅读发现](docs/READING_DISCOVERY.md) · [供需分析](docs/SUPPLY_DEMAND.md) · [分类导航](docs/GROUPED_NAVIGATION.md) · [备份恢复](docs/BACKUP_RECOVERY.md)
+## 如何运行
 
-## 运行环境与快速开始
+**只体验程序**：从本仓库 Releases 选择已发布版本，下载完整 Windows 运行包；仍需自行准备 MySQL 和 64 位 ODBC 驱动。发布入口见[Releases](https://github.com/jasmineeee-cloud/LibrarySystem/releases)，是否已有附件以页面为准。
 
-本机已验证Windows、Qt 6.12.0 / MinGW 64位、MySQL 8兼容环境和64位MySQL ODBC驱动。源码构建额外需要Python3.9+；qmake入口为 [LibrarySystem.pro](LibrarySystem.pro)。
+**从源码构建**：准备 Windows x64、Qt 6 + MinGW 64 位、Python 3.9+、MySQL 8 和 64 位 MySQL ODBC 驱动。
 
-1. 将源码放在独立目录；准备新的空测试数据库。
-2. 依次导入 [结构](database/00_schema_v2.sql) 和 [虚构样例](database/01_demo_data.sql)。已有业务库不要重复导入初始化脚本。
-3. 在Windows的64位ODBC管理器配置自己的MySQL凭据，通常DSN为LibraryDSN，数据库为library_db。
-4. 用Qt Creator打开工程、选择64位Kit并构建；登录页配置DSN和库名，测试连接后保存。
+```powershell
+.\scripts\check-environment.ps1 -Database
+.\scriptsuild.ps1
+```
 
-详细步骤见 [运行指南](docs/GETTING_STARTED.md)。已有库的审计及阅读推荐模块按对应指南显式启用。
+自动识别失败时，将[tools.example.json](tools.example.json)复制为 tools.local.json，填写本机工具目录，再执行检查。该本地文件不会提交。
 
-### 虚构样例账号
+1. 在新的演示数据库中依次导入[结构](database/00_schema_v2.sql)、[虚构数据](database/01_demo_data.sql)，需要推荐功能时再导入[阅读模块](database/02_reading_discovery.sql)。已有业务库不要重复初始化。
+2. 配置本机 64 位 ODBC 数据源；登录页填写 DSN 和库名，测试成功后保存。
+3. Qt Creator 打开[LibrarySystem.pro](LibrarySystem.pro)，选择匹配的 Kit，构建并运行。
 
-| 用户名 | 初始演示密码 | 身份 |
+完整步骤、依赖和常见错误见[快速开始](docs/GETTING_STARTED.md)。
+
+| 演示账号 | 初始演示密码 | 身份 |
 | --- | --- | --- |
 | admin | Admin@2026 | 管理员 |
 | student01～student04 | Student@2026 | 学生 |
 | teacher01～teacher02 | Teacher@2026 | 教师 |
 
-仅适用于随附样例库，改过密码后使用实际密码。用户名与密码都留空进入游客。上述密码不是MySQL凭据。
+仅适用于附带的虚构样例库；不是 MySQL 凭据。账号和密码都留空可进入游客。
 
-## 源码编码
-
-**所有交付C/C++源码使用GBK（Windows-936）、无BOM。** GitHub网页不保证正确解码GBK中文，本地请以GBK重新载入。构建脚本在build目录生成UTF-8临时编译副本，Qt依赖保持原编码；不要修改这些副本。
-
-详见 [编码与增量构建说明](docs/SOURCE_ENCODING.md)。SQL、Markdown、Python和工程文件使用各自明确的编码，不随C/C++一起转成GBK。
-
-## 目录
+## 代码从哪里看
 
 ```text
-LibrarySystem.pro        qmake入口
-*service.*               业务规则与数据库查询
-mainwindow* / *dialog.*  界面与交互
-dashboard* / theme.*     首页与深色界面
-database/                结构、约束、视图与虚构样例
-docs/                    使用、设计、验证和截图
-scripts/                 构建、编码、隔离测试与打包
-tests/                   后台及页面专项测试
-.github/                 仓库自动检查与反馈模板
+main.cpp                 程序入口
+src/core/                连接、认证、会话、审计与异步基础
+src/services/            图书、读者、借还、预约及数据查询
+src/ui/                  登录、主窗口、表单、主题与分类导航
+src/recommendation/      阅读推荐与阅读发现
+src/analytics/           供需、采购辅助与报表导出
+src/backup/              备份恢复
+database/                结构、虚构样例与可选模块 SQL
+tests/                   后台及页面测试
+scripts/                 环境检查、构建、排版、验证与打包
+docs/                    当前指南、开发说明及 archive 历史记录
 ```
 
-## 验证
+[按功能找代码](docs/CODE_GUIDE.md) · [排版与修改约定](CONTRIBUTING.md)
 
-本地最近后台检查为240项通过；1.11.0页面专项为121项通过。1.12.0分类导航未执行页面测试，历史通过数不代表每个新版本已完整验收。[实际记录](docs/VALIDATION.md)。
+**正式 C/C++ 源码为 GBK（Windows-936）、无 BOM。** GitHub 网页可能无法正确解码中文。本地以 GBK 打开；也可下载后用浏览器打开[UTF-8 源码阅读页](docs/code-browser/index.html)，直接阅读或复制中文。GitHub 文件页不会直接执行该 HTML。复制后的保存编码仍需核对。
 
-```powershell
-python scripts/check_source_encoding.py
-python scripts/check_repository.py
-.\scripts\build.ps1
-.\scripts\test-backend.ps1
-```
+构建脚本只在 build 目录生成 UTF-8 编译副本，不改变正式源码或 Qt 头文件编码。[编码说明](docs/SOURCE_ENCODING.md)
 
-构建和数据库测试的工具路径需匹配本机。页面测试会打开窗口，须先取得当次许可。GitHub Actions仅执行编码与仓库文件检查，不代表Qt编译或数据库回归通过。
+## 如何验证和交付
 
-## 发布与反馈
+[自动检查说明](docs/CI.md) · [本地验证记录](docs/VALIDATION.md) · [打包说明](PACKAGING.md) · [发布步骤](docs/RELEASING.md)
 
-[上传GitHub步骤](docs/GITHUB_UPLOAD.md) · [Windows运行包说明](PACKAGING.md) · [贡献说明](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
+GitHub 工作流包含仓库检查和 Windows 编译；可手动选择独立 MySQL 后台回归。云端是否通过以对应提交的 Actions 结果为准，页面验收需要另外执行。
 
-运行包通过Releases附件分发，build、dist、连接配置和个人备份不进入源码提交。数据库仍需用户自行配置。
+项目用于课程学习和个人作品展示。等待估算、采购参考价及演示罚金不代表真实服务承诺；外馆接口提供兼容格式与本地样例，未声称接入真实学校。
 
-布局参考BookOrbit公开展示的视觉组织，界面围绕本项目现有业务设计，没有书籍封面或书架。外馆接口为兼容JSON接口与本地虚构演示，不声称接入真实学校；等待估算、参考价与演示罚金不等于真实服务承诺。
+## 权利与反馈
 
-当前仓库未声明开源许可证，未附加MIT等授权文本。
+**保留全部权利，未采用开源许可证。** 原创内容的授权状态见[LICENSE](LICENSE)，第三方组件按[各自许可](THIRD_PARTY_NOTICES.md)处理。
+
+[问题反馈](https://github.com/jasmineeee-cloud/LibrarySystem/issues) · [贡献说明](CONTRIBUTING.md) · [安全反馈](SECURITY.md)

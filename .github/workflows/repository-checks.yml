@@ -9,13 +9,15 @@ jobs:
   repository:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Validate delivered GBK source bytes
         run: python scripts/check_source_encoding.py
       - name: Validate README links and repository files
         run: python scripts/check_repository.py
+      - name: Verify offline source reading page is current
+        run: python scripts/build_code_browser.py --check

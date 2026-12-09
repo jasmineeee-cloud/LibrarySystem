@@ -1,11 +1,15 @@
 param(
- [string]$QtRoot='D:\qtinstaller\6.12.0\mingw_64',
- [string]$CompilerRoot='D:\qtinstaller\Tools\mingw1310_64',
+ [string]$QtRoot,
+ [string]$CompilerRoot,
  [switch]$Tests,
  [switch]$Backend,
  [switch]$DashboardUi
 )
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/toolchain.ps1"
+$resolvedTools=Resolve-LibraryToolchain -QtRoot $QtRoot -CompilerRoot $CompilerRoot
+$QtRoot=$resolvedTools.QtRoot;$CompilerRoot=$resolvedTools.CompilerRoot
+
 $repo=Split-Path $PSScriptRoot -Parent
 $env:PATH="$QtRoot\bin;$CompilerRoot\bin;"+$env:PATH
 $target=if($DashboardUi){'tests\DashboardUiTests.pro'}elseif($Backend){'tests\BackendTests.pro'}elseif($Tests){'tests\LibrarySystemTests.pro'}else{'LibrarySystem.pro'}
