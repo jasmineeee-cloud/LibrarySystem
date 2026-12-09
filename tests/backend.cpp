@@ -1,4 +1,5 @@
 #include <QCoreApplication>
+#include "reliabilitytests.h"
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QTimer>
@@ -326,6 +327,10 @@ int main(int argc, char **argv) {
     runDemandTests();
     runDashboardTests();
     runNavigationTests();
+    if (qEnvironmentVariable("LIBRARY_SCALE_TEST") == "1") {
+        runReliabilityTests(admin, qEnvironmentVariable("LIBRARY_SCALE_OUTPUT"),
+                            [](const char *name, bool ok) { check(ok, name); });
+    }
     QThreadPool::globalInstance()->waitForDone();
     printf("Backend checks: %d passed, %d failed; QCoreApplication only, no pages created.\n",
            passed, failed);

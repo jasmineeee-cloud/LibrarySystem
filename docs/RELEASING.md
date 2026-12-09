@@ -4,17 +4,17 @@
 
 ## 本地准备
 
-版本号以 LibrarySystem.pro 为准，当前 v1.14.0。先完成后台验证；页面测试仅在当次允许时执行。之后运行：
+版本号以 LibrarySystem.pro 为准，当前 v1.15.0。先完成后台验证；页面测试仅在当次允许时执行。之后运行：
 
 ```powershell
 .\scripts\prepare-release.ps1
 ```
 
-脚本先构建、部署 Qt 依赖并执行无窗口 --self-check，然后整理到 dist/release/v1.14.0：
+脚本先构建、部署 Qt 依赖并执行无窗口 --self-check，然后整理到 dist/release/v1.15.0：
 
-- LibrarySystem-1.14.0-Windows-x64.zip：完整运行包。
+- LibrarySystem-1.15.0-Windows-x64.zip：完整运行包。
 - 同名 .sha256.txt：运行包校验值。
-- LibrarySystem-1.14.0-Source-GBK.zip 及其 .sha256.txt：当前工作目录的源码快照，保留 GBK 字节，不包含 .git、构建目录和私人配置。
+- LibrarySystem-1.15.0-Source-GBK.zip 及其 .sha256.txt：当前工作目录的源码快照，保留 GBK 字节，不包含 .git、构建目录和私人配置。
 - RELEASE_NOTES.md：可直接粘贴的发布说明。
 - release-manifest.json：准备时的基础提交、工作目录修改状态和资产名称，供核对。
 
@@ -24,7 +24,7 @@
 
 1. 按[上传步骤](GITHUB_UPLOAD.md)将本轮全部修改推送，检查 Actions。编译或测试失败时先处理，不把旧成功状态当作当前通过。
 2. GitHub 仓库 → Releases → Draft a new release。
-3. 新建标签 v1.14.0，目标选择刚推送的提交；标题填写 `v1.14.0 项目展示与开发体验完善`。
+3. 新建标签 v1.15.0，目标选择刚推送的提交；标题填写 `v1.15.0 项目展示与开发体验完善`。
 4. 将 RELEASE_NOTES.md 正文复制到说明。
 5. 添加运行包、源码快照和两份校验文件；可同时添加 release-manifest.json。不要上传私人备份或连接配置。
 6. 核对第三方许可文本、测试范围与附件，再点击 Publish release。

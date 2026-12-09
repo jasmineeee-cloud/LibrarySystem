@@ -1,0 +1,273 @@
+PASS isolated database opens
+PASS set isolated administrator password
+PASS install audit as real administrator
+PASS reader cannot install audit
+PASS forged role rejected
+PASS reader cannot inspect audit
+PASS inverted dates rejected
+PASS invalid action rejected
+PASS begin audit transaction
+PASS append inside transaction
+PASS rollback removes audit
+PASS book mutation committed
+PASS successful mutation has receipt
+PASS inject audit write failure
+PASS audit failure blocks mutation
+PASS audit failure rolls back business row
+PASS remove failure injection
+PASS withdraw requires fresh confirmation
+PASS reader closure requires confirmation
+PASS wrong password denied
+PASS forged administrator denied grant
+PASS correct password issues confirmation
+PASS confirmation bound to action
+PASS mismatched attempt consumes token
+PASS confirmation bound to object
+PASS correct confirmation accepted
+PASS confirmation cannot replay
+PASS new confirmation invalidates previous grant
+PASS latest confirmation valid
+PASS disable fixture administrator
+PASS disabled account invalidates confirmation
+PASS password change invalidates confirmation
+PASS confirmed withdrawal commits
+PASS protected service rejects reused confirmation
+PASS exact action and actor filter
+PASS audit exposes metadata only
+PASS invalid actor filter rejected
+PASS restore requires confirmation before creating database
+PASS create additional administrator with audit
+PASS administrator reset and disable require confirmation
+PASS confirmed administrator reset and disable
+PASS disabled account cannot authenticate
+PASS overdue locking also requires confirmation
+PASS headless backup creation
+PASS confirmed restore into new isolated database
+PASS restored business rows match source
+PASS restore start receipt stays in source database
+PASS restore completion receipt in source database
+PASS restore never rewinds or copies audit history
+PASS existing restore target remains protected
+PASS failed restore has correct outcome
+PASS simulate pre-audit database
+PASS missing audit table blocks write
+PASS missing audit table leaves no business row
+PASS restore isolated audit table
+PASS event loop responsive during background query
+PASS queue executes running and latest pending only
+PASS stale results cannot replace latest result
+PASS navigation invalidates outstanding result
+PASS destroyed owner receives no callback
+PASS worker exception becomes query error
+PASS database query uses worker-owned connection
+PASS reading test isolated database opens
+PASS simulate existing database before recommendation module
+PASS module installation requires confirmation
+PASS explicit optional module installation
+PASS module installation safely repeatable
+PASS administrator cannot read personal recommendations
+PASS guest cannot read interests
+PASS keywords normalized and deduplicated
+PASS create reading fixture account
+PASS create reading fixture profile
+PASS reader cannot impersonate another profile
+PASS new reader gets explicit cold-start fallback
+PASS new reader sees categories and empty preferences
+PASS save deduplicated interests with audit
+PASS preferences round trip
+PASS unknown category rejected
+PASS invalid category leaves previous interests intact
+PASS overlong keyword input rejected
+PASS more than ten keywords rejected
+PASS create recommendation score fixture
+PASS add available reading fixture copy
+PASS score is category30 plus keywords20 plus stock10
+PASS recommendation explains actual score and stock
+PASS recommendations limited to twenty
+PASS interested feedback persists
+PASS interested category feedback adds ten points
+PASS hide recommendation
+PASS hidden book excluded
+PASS invalid feedback rejected
+PASS missing book feedback rejected
+PASS reset feedback restores hidden recommendations and clears bonuses
+PASS create active reservation fixture
+PASS own active reservation excluded
+PASS cancel fixture reservation
+PASS cancelled reservation does not influence interest history
+PASS create active loan fixture
+PASS currently borrowed book excluded
+PASS return fixture loan
+PASS recent borrowing adds explainable category history points
+PASS age fixture loan outside recent window
+PASS old history excluded from ninety-day profile
+PASS disable reading fixture account
+PASS disabled user cannot read or write reading module
+PASS other reader stores independent feedback
+PASS other reader feedback cannot hide my book
+PASS inject reading audit failure
+PASS interest write fails when audit fails
+PASS interest transaction rolls back on audit failure
+PASS feedback transaction rolls back on audit failure
+PASS prepare feedback for backup
+PASS backup includes enabled reading module
+PASS version two backup has fifteen tables
+PASS restore reading module data
+PASS restored interests match source
+PASS restored feedback matches source
+PASS ranking sorted descending without duplicate books
+PASS create withdrawn recommendation fixture
+PASS withdrawn books excluded from recommendations and feedback
+PASS create interest-only category
+PASS select category without books
+PASS unused category deletion safely removes obsolete interest link
+PASS category cascade preserves keyword settings
+PASS empty preferences explicitly clear saved choices
+PASS old twelve-table backup remains accepted
+PASS legacy backup restores using current template
+PASS legacy restore starts with empty recommendation interests
+PASS procurement budget uses exact cents
+PASS per-title cap and budget allocation applied
+PASS unknown price requires quotation and gets no allocation
+PASS known zero price remains distinct from missing price
+PASS planning horizon scales historical demand
+PASS analysis export table has consistent columns
+PASS unknown price and amount preserved as null
+PASS invalid analysis window rejected
+PASS negative budget rejected
+PASS budget upper limit enforced
+PASS zero budget produces no paid purchases
+PASS idle stock suggested for review rather than automatic withdrawal
+PASS long borrowed book is not classified as idle
+PASS sparse turnover samples use explicit thirty-day assumption
+PASS demand tests use isolated database
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS create supply fixture book
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS insert historical turnover fixture
+PASS insert historical turnover fixture
+PASS insert historical turnover fixture
+PASS insert historical turnover fixture
+PASS insert historical turnover fixture
+PASS insert historical turnover fixture
+PASS insert current borrowed fixture
+PASS create FIFO queue fixtures
+PASS create expired pickup fixture
+PASS create reserved alternative fixture
+PASS queue positions follow reservation time and id
+PASS expired pickup separated from effective queue
+PASS head estimate uses actual due date
+PASS later queue estimate uses observed turnover samples
+PASS own active reservation exposes cancel only
+PASS new reader gets hypothetical join estimate and reservation action
+PASS expired own pickup gives no active position or estimate
+PASS alternatives match category or literal shared keywords
+PASS alternatives exclude queued unrelated unavailable and original books
+PASS alternatives limited to ten
+PASS create overdue uncertainty
+PASS overdue book suppresses misleading wait forecast
+PASS set reference procurement price
+PASS administrator can analyze full supply and demand
+PASS stock aggregates do not multiply across loans and reservations
+PASS queue and window demand metrics remain distinct
+PASS high queue relative to stock creates priced procurement candidate
+PASS idle collection flagged for redistribution review
+PASS database-generated procurement plan stays within budget
+PASS supply analysis is read-only
+PASS analysis and queue include database snapshot timestamps
+PASS export permission checked independently of cached report
+PASS temporarily disable isolated administrator
+PASS revoked administrator cannot export cached procurement report
+PASS reader cannot access administrative procurement analysis
+PASS forged administrator role rejected
+PASS forged reader identity rejected
+PASS guest denied private queue helper
+PASS catalog input remains parameterized
+PASS catalog code length validated
+PASS disable queue reader fixture
+PASS disabled reader denied queue insight
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS sparse turnover cannot support later queue forecast
+PASS no circulating copies means no wait estimate
+PASS return copy for notified state
+PASS notified reader sees pickup deadline instead of forecast
+PASS helper uses existing authorized cancellation service
+PASS cancelled reservation removed from own active state
+PASS cancellation does not reorder existing queue head
+PASS create supply fixture book
+PASS create supply fixture copies
+PASS helper reservation path retains core eligibility checks
+PASS new reservation immediately reflected in queue helper
+PASS new helper reservation can be cancelled
+PASS dashboard isolated database opens
+PASS administrator dashboard has live four metrics and snapshot
+PASS dashboard book metric matches real database
+PASS dashboard outstanding loans count is exact
+PASS dashboard overdue count is exact
+PASS dashboard recent and monthly results bounded
+PASS reader dashboard uses own loans only
+PASS reader dashboard does not disclose administrative analytics
+PASS guest dashboard exposes public aggregates only
+PASS dashboard rejects forged reader ownership
+PASS dashboard rejects forged administrator role
+PASS dashboard preserves announcement department boundaries
+PASS dashboard queries do not write audit or business data
+PASS dashboard refuses disabled accounts
+PASS administrator navigation has six categories
+PASS navigation destinations are unique
+PASS original administrator destination preserved
+PASS original administrator destination preserved
+PASS original administrator destination preserved
+PASS original administrator destination preserved
+PASS original administrator destination preserved
+PASS maintenance services are grouped and reachable
+PASS reader navigation has three categories
+PASS reader discovery and reservation helper grouped together
+PASS reader navigation does not add administrative maintenance
+PASS guest navigation has two categories
+PASS guest gets no private service destinations
+PASS unknown future pages remain accessible
+PASS reliability fixtures created
+PASS same copy race exactly one successful loan
+PASS last quota race never exceeds reader limit
+PASS duplicate concurrent return succeeds only once
+PASS same copy race exactly one successful loan
+PASS last quota race never exceeds reader limit
+PASS duplicate concurrent return succeeds only once
+PASS same copy race exactly one successful loan
+PASS last quota race never exceeds reader limit
+PASS duplicate concurrent return succeeds only once
+PASS same copy race exactly one successful loan
+PASS last quota race never exceeds reader limit
+PASS duplicate concurrent return succeeds only once
+PASS same copy race exactly one successful loan
+PASS last quota race never exceeds reader limit
+PASS duplicate concurrent return succeeds only once
+PASS concurrent pickup creates exactly one loan
+PASS renew versus reservation serializes with consistent renewal count
+PASS injected failure rolls back loan and reservation together
+PASS lock timeout gives actionable busy hint without partial loan
+PASS performance fixture has 10000 books and 20000 history rows
+PASS all matching export rejects over 5000 rows without partial data
+PASS catalog_page_10000_books
+PASS catalog_keyword_search
+PASS loan_history_20000_rows
+PASS statistics_overview
+PASS active_copy_lookup_before
+PASS candidate composite index created in isolated database
+PASS active_copy_lookup_after
+PASS active_copy_existing_unique_index
+PASS performance report written
+PASS reliability synthetic records removed
+Backend checks: 272 passed, 0 failed; QCoreApplication only, no pages created.

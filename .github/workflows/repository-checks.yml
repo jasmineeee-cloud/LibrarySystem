@@ -21,3 +21,5 @@ jobs:
         run: python scripts/check_repository.py
       - name: Verify offline source reading page is current
         run: python scripts/build_code_browser.py --check
+      - name: Evaluate metric boundary tests
+        run: python -m unittest discover -s tests -p test_evaluation_tools.py

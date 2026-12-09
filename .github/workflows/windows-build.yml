@@ -44,6 +44,7 @@ jobs:
         run: |
           ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR
           ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -Backend
+          ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -Bridge
           ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -Tests
           ./scripts/build.ps1 -QtRoot $env:QT_ROOT_DIR -DashboardUi
       - name: Provision isolated database dependencies

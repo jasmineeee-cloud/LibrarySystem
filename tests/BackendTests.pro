@@ -17,4 +17,5 @@ SOURCES += ../src/services/dashboardservice.cpp dashboardtests.cpp
 SOURCES += ../src/ui/navigationgroups.cpp
 HEADERS += ../src/ui/navigationgroups.h
 SOURCES += navigationtests.cpp
+SOURCES += reliabilitytests.cpp
 include(../scripts/source_encoding.pri)

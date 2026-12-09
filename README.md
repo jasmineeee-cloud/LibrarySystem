@@ -1,6 +1,6 @@
 # 校园图书馆管理系统
 
-**C++17 · Qt Widgets · MySQL · QODBC · Windows · v1.14.0**
+**C++17 · Qt Widgets · MySQL · QODBC · Windows · v1.15.0**
 
 面向校园借阅场景的桌面管理系统，提供管理员、读者和游客三种身份。除图书维护与借还预约外，项目重点探索三个可解释、可核对的辅助功能：
 
@@ -97,3 +97,7 @@ GitHub 工作流包含仓库检查和 Windows 编译；可手动选择独立 MyS
 **保留全部权利，未采用开源许可证。** 原创内容的授权状态见[LICENSE](LICENSE)，第三方组件按[各自许可](THIRD_PARTY_NOTICES.md)处理。
 
 [问题反馈](https://github.com/jasmineeee-cloud/LibrarySystem/issues) · [贡献说明](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
+
+## 评估与服务端试验
+
+新增推荐指标评估、匿名可用性任务、无窗口大规模复测、独立演示启动和本机 API 原型。[使用与限制](docs/MATURITY_IMPROVEMENTS.md)。真实用户效果尚待实测，桌面客户端尚未整体迁移到 API。

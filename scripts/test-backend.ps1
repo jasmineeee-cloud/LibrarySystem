@@ -3,7 +3,8 @@ param(
  [string]$QtRoot,
  [string]$CompilerRoot,
  [int]$Port=13371,
- [switch]$SkipBuild
+ [switch]$SkipBuild,
+ [switch]$Scale
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/toolchain.ps1"
@@ -20,6 +21,7 @@ $datadir=($run+'\data').Replace('\','/')
 & "$MySqlBin\mysqld.exe" --no-defaults --initialize-insecure "--datadir=$datadir" "--log-error=$run\initialize.log"
 if($LASTEXITCODE -ne 0){throw 'Isolated MySQL initialization failed; see initialize.log'}
 $server=$null
+$oldScale=$env:LIBRARY_SCALE_TEST;$oldOutput=$env:LIBRARY_SCALE_OUTPUT
 $oldDsn=$env:LIBRARY_DSN;$oldDatabase=$env:LIBRARY_DATABASE;$oldMode=$env:LIBRARY_TEST_MODE;$oldConfig=$env:LIBRARY_CONFIG_FILE
 try {
  $server=Start-Process -FilePath "$MySqlBin\mysqld.exe" -ArgumentList @('--no-defaults',"--datadir=$datadir",'--bind-address=127.0.0.1',"--port=$Port",'--mysqlx=OFF',"--log-error=$run\server.log",'--default-time-zone=+08:00') -WindowStyle Hidden -PassThru
@@ -41,12 +43,14 @@ try {
  $env:LIBRARY_TEST_MODE='1';$env:LIBRARY_DATABASE=$database
  $env:LIBRARY_DSN="DRIVER={MySQL ODBC 8.0 Unicode Driver};SERVER=127.0.0.1;PORT=$Port;UID=root;DATABASE=$database;"
  $env:LIBRARY_CONFIG_FILE="$run\connection.ini"
+ if($Scale){$env:LIBRARY_SCALE_TEST="1";$env:LIBRARY_SCALE_OUTPUT=$run}else{$env:LIBRARY_SCALE_TEST="0"}
  & "$repo\build-backend\release\LibraryBackendTests.exe" *> "$run\results.log"
  $result=$LASTEXITCODE
  Get-Content "$run\results.log" -Tail 12
  Write-Output "Test artifacts: $run"
  if($result -ne 0){throw "Integration tests failed with exit code $result"}
 } finally {
+ $env:LIBRARY_SCALE_TEST=$oldScale;$env:LIBRARY_SCALE_OUTPUT=$oldOutput
  $env:LIBRARY_DSN=$oldDsn;$env:LIBRARY_DATABASE=$oldDatabase;$env:LIBRARY_TEST_MODE=$oldMode;$env:LIBRARY_CONFIG_FILE=$oldConfig
  if($server -and -not $server.HasExited){
   & "$MySqlBin\mysqladmin.exe" --no-defaults --protocol=TCP '--host=127.0.0.1' --connect-timeout=2 "-P$Port" -uroot shutdown 2>$null | Out-Null

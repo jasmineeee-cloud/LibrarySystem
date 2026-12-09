@@ -3,7 +3,8 @@ param(
  [string]$CompilerRoot,
  [switch]$Tests,
  [switch]$Backend,
- [switch]$DashboardUi
+ [switch]$DashboardUi,
+ [switch]$Bridge
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/toolchain.ps1"
@@ -12,8 +13,8 @@ $QtRoot=$resolvedTools.QtRoot;$CompilerRoot=$resolvedTools.CompilerRoot
 
 $repo=Split-Path $PSScriptRoot -Parent
 $env:PATH="$QtRoot\bin;$CompilerRoot\bin;"+$env:PATH
-$target=if($DashboardUi){'tests\DashboardUiTests.pro'}elseif($Backend){'tests\BackendTests.pro'}elseif($Tests){'tests\LibrarySystemTests.pro'}else{'LibrarySystem.pro'}
-$build=Join-Path $repo $(if($DashboardUi){'build-dashboard-ui'}elseif($Backend){'build-backend'}elseif($Tests){'build-tests'}else{'build-release'})
+$target=if($Bridge){'tests\LibraryBridge.pro'}elseif($DashboardUi){'tests\DashboardUiTests.pro'}elseif($Backend){'tests\BackendTests.pro'}elseif($Tests){'tests\LibrarySystemTests.pro'}else{'LibrarySystem.pro'}
+$build=Join-Path $repo $(if($Bridge){'build-bridge'}elseif($DashboardUi){'build-dashboard-ui'}elseif($Backend){'build-backend'}elseif($Tests){'build-tests'}else{'build-release'})
 New-Item -ItemType Directory -Path $build -Force | Out-Null
 Push-Location $build
 try {

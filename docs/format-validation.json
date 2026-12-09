@@ -1,6 +1,6 @@
 {
-  "files": 98,
-  "changed_files": 1,
+  "files": 99,
+  "changed_files": 2,
   "encoding": "GBK / Windows-936, no BOM",
   "tokens_unchanged": true,
   "entries": [
@@ -73,6 +73,11 @@
       "file": "src/recommendation/recommendationservice.cpp",
       "tokens_unchanged": true,
       "sha256": "7dab2ca7176f6e846838651d00d960ecab07e2893eb3244b5aa9d6b301643794"
+    },
+    {
+      "file": "src/server/bridge.cpp",
+      "tokens_unchanged": true,
+      "sha256": "800f2ee7b0769375dfa6a3e052b48c52d88ccd3345e65de1754d4ba863f9e609"
     },
     {
       "file": "src/services/bookservice.cpp",
@@ -367,7 +372,7 @@
     {
       "file": "tests/backend.cpp",
       "tokens_unchanged": true,
-      "sha256": "2a81bf3adace97a37770dbd7822ff7033e6e8ed3c9ce3697874fa86aed0f823f"
+      "sha256": "2a48bcf94f809bb37b7f124047b948a57d99ee12cfe84a42bd2f92f0cf1152b5"
     },
     {
       "file": "tests/booktests.cpp",

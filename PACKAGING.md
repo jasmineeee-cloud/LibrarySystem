@@ -1,4 +1,4 @@
-# Windows 运行包说明（1.14.0）
+# Windows 运行包说明（1.15.0）
 
 完整解压 LibrarySystem-Windows-x64 文件夹，再双击 LibrarySystem.exe，不要只复制 exe。
 

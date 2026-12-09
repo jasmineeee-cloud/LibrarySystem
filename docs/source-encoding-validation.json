@@ -1,7 +1,7 @@
 {
   "encoding": "GBK / Windows-936",
   "bom": false,
-  "files": 98,
+  "files": 99,
   "strict_decode": true,
   "lossless_round_trip": true,
   "chinese_samples_verified": true,
@@ -10,7 +10,7 @@
       "file": "main.cpp",
       "encoding": "GBK / Windows-936",
       "bom": false,
-      "sha256": "373b30b55f6525bcc1b194e6cceda9e2b46f0152f642ce585dd16b9ebc9b5362"
+      "sha256": "aae649030b5de9535fb7c4eddefb90ee09655fdb29aac22e7de28e24e320dd89"
     },
     {
       "file": "src/analytics/demanddialog.cpp",
@@ -179,6 +179,12 @@
       "encoding": "GBK / Windows-936",
       "bom": false,
       "sha256": "ea56f0c4ab368f14a3212c9f08bbe6bda903d3c199b5ab28ae1a967066629b3b"
+    },
+    {
+      "file": "src/server/bridge.cpp",
+      "encoding": "GBK / Windows-936",
+      "bom": false,
+      "sha256": "800f2ee7b0769375dfa6a3e052b48c52d88ccd3345e65de1754d4ba863f9e609"
     },
     {
       "file": "src/services/bookservice.cpp",
@@ -442,7 +448,7 @@
       "file": "tests/backend.cpp",
       "encoding": "GBK / Windows-936",
       "bom": false,
-      "sha256": "2a81bf3adace97a37770dbd7822ff7033e6e8ed3c9ce3697874fa86aed0f823f"
+      "sha256": "2a48bcf94f809bb37b7f124047b948a57d99ee12cfe84a42bd2f92f0cf1152b5"
     },
     {
       "file": "tests/booktests.cpp",

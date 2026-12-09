@@ -16,7 +16,7 @@
 
 ## 发布运行包
 
-dist 中的 ZIP 不随源码上传。将 `dist/release/v1.14.0` 中运行包、源码快照及两份校验文件添加到 GitHub Releases；标签选择刚推送的对应提交，正文使用其中 RELEASE_NOTES.md。详细步骤见[发布说明](RELEASING.md)。
+dist 中的 ZIP 不随源码上传。将 `dist/release/v1.15.0` 中运行包、源码快照及两份校验文件添加到 GitHub Releases；标签选择刚推送的对应提交，正文使用其中 RELEASE_NOTES.md。详细步骤见[发布说明](RELEASING.md)。
 
 ## 中文与授权
 

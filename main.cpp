@@ -10,7 +10,7 @@
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setApplicationName("LibrarySystem");
-    app.setApplicationVersion("1.14.0");
+    app.setApplicationVersion("1.15.0");
     AppLog::initialize();
     qRegisterMetaType<Session>();
     applyTheme(app);

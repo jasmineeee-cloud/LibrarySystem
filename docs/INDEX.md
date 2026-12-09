@@ -34,3 +34,7 @@
 ## 历史资料
 
 [历史开发记录目录](archive/INDEX.md)保存旧路径、旧版本流程及阶段性说明。版本行为变化见[CHANGELOG](../CHANGELOG.md)，不要从旧记录中寻找当前安装入口。
+
+## 1.15.0 评估与部署试验
+
+[六项改进、复测结果与未完成边界](MATURITY_IMPROVEMENTS.md)。
